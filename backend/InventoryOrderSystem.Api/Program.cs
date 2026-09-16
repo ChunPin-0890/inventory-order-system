@@ -109,6 +109,17 @@ if (app.Environment.IsDevelopment())
     SeedData.SeedDemoUsers(db);
     SeedData.SeedDefaultCategories(db);
 }
+else if (!string.IsNullOrWhiteSpace(connectionString))
+{
+    // EnsureCreated() (used above for local dev) only creates a schema on a brand-new database
+    // and silently does nothing once the database already exists — it does NOT add tables for
+    // entities introduced later. That gap once left Suppliers/PurchaseOrders/PurchaseOrderItems
+    // missing in production despite deploying fine, only surfacing as a 500 the first time
+    // something queried them. Applying pending migrations on startup closes that gap for good.
+    using var scope = app.Services.CreateScope();
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    db.Database.Migrate();
+}
 
 app.UseHttpsRedirection();
 app.UseCors(frontendCorsPolicy);
