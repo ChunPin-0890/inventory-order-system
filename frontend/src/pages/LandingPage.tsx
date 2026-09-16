@@ -19,7 +19,7 @@ const HIGHLIGHTS = [
   },
   {
     title: 'Real CI/CD pipeline',
-    body: '27 backend + 14 frontend tests run automatically on every push; deployment is blocked if anything fails.',
+    body: '44 backend + 27 frontend tests run automatically on every push; deployment is blocked if anything fails.',
   },
 ];
 
