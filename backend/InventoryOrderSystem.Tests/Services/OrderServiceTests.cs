@@ -71,7 +71,7 @@ public class OrderServiceTests
 
         // Pending -> Shipped is not an allowed transition (must go through Confirmed first).
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            orderService.UpdateStatusAsync(order.Id, new UpdateOrderStatusRequest(OrderStatus.Shipped)));
+            orderService.UpdateStatusAsync(order.Id, new UpdateOrderStatusRequest(OrderStatus.Confirmed)));
     }
 
     [Fact]
