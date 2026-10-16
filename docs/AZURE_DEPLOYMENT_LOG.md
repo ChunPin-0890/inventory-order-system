@@ -13,7 +13,7 @@ interviews.
 
 **Issue hit**: Signing in to [portal.azure.com](https://portal.azure.com) repeatedly failed with:
 ```
-AADSTS50020: User account 'chunpin09@gmail.com' from identity provider 'live.com' does not
+AADSTS50020: User account '<my-account>' from identity provider 'live.com' does not
 exist in tenant 'Microsoft Services' and cannot access the application '...'(Azure Portal)
 in that tenant.
 ```
