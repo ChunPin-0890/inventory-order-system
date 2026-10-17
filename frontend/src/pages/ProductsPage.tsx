@@ -278,6 +278,7 @@ export default function ProductsPage() {
           )}
         </div>
       </div>
+      <p className="minisub page-hint">Click a product name for details.</p>
 
       {!isAuthenticated && (
         <p className="info-banner">
@@ -409,7 +410,11 @@ export default function ProductsPage() {
                 style={{ cursor: 'pointer' }}
               >
                 <td className="mono nowrap">{p.sku}</td>
-                <td className="nowrap">{p.name}</td>
+                <td className="nowrap">
+                  <button type="button" className="link-button" onClick={() => setSelectedProduct(p)}>
+                    {p.name}
+                  </button>
+                </td>
                 <td className="nowrap">{p.categoryName}</td>
                 <td className="mono nowrap">${p.unitPrice.toFixed(2)}</td>
                 <td>
