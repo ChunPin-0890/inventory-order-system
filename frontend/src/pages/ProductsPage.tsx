@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   adjustStock,
@@ -42,108 +42,93 @@ const STOCK_BAR_COLOR: Record<string, string> = {
   healthy: '#3dd68c',
 };
 
-const MOVEMENT_DOT_COLOR: Record<string, string> = {
-  StockIn: '#3dd68c',
-  StockOut: '#e05252',
-  Adjustment: '#60a5fa',
-};
+// Same sign rules as the Stock Movements page: StockOut/StockIn store a positive
+// quantity, so the sign comes from the type, not the number.
+function formatMovementQuantity(m: StockMovement): { text: string; color: string } {
+  if (m.type === 'StockOut') return { text: `−${m.quantity}`, color: '#e05252' };
+  if (m.type === 'StockIn') return { text: `+${m.quantity}`, color: '#3dd68c' };
+  return { text: m.quantity > 0 ? `+${m.quantity}` : `${m.quantity}`, color: '#60a5fa' };
+}
 
-function ProductDetailDrawer({ product, onClose }: { product: Product; onClose: () => void }) {
-  const [movements, setMovements] = useState<StockMovement[]>([]);
-  const [loadingMovements, setLoadingMovements] = useState(true);
+// Inline detail strip shown under an expanded product row. Mounted only while the
+// row is open, so the last-movement lookup happens on expand rather than for every row.
+function ProductDetailPanel({ product }: { product: Product }) {
+  const [lastMovement, setLastMovement] = useState<StockMovement | null>(null);
+  const [loadingMovement, setLoadingMovement] = useState(true);
   const level = stockLevel(product.quantityOnHand, product.reorderThreshold);
 
   useEffect(() => {
     let cancelled = false;
-    setLoadingMovements(true);
+    // The API returns newest first, so the first item is the last movement.
     getStockMovements({ productId: product.id })
       .then((data) => {
-        if (!cancelled) setMovements(data.slice(0, 6));
+        if (!cancelled) setLastMovement(data[0] ?? null);
       })
       .catch(() => {
-        if (!cancelled) setMovements([]);
+        if (!cancelled) setLastMovement(null);
       })
       .finally(() => {
-        if (!cancelled) setLoadingMovements(false);
+        if (!cancelled) setLoadingMovement(false);
       });
     return () => {
       cancelled = true;
     };
   }, [product.id]);
 
+  const { quantityOnHand, reorderThreshold } = product;
+  // Scale the bar so the reorder tick and the fill both stay on the track with some headroom.
+  const scaleMax = Math.max(quantityOnHand, reorderThreshold, 1) * 1.5;
+  const fillPct = (quantityOnHand / scaleMax) * 100;
+  const tickPct = (reorderThreshold / scaleMax) * 100;
+  const diff = quantityOnHand - reorderThreshold;
+  const reorderCaption =
+    diff > 0 ? `${diff} above reorder point` : diff < 0 ? `${-diff} below reorder point` : 'At reorder point';
+  const movementQty = lastMovement ? formatMovementQuantity(lastMovement) : null;
+
   return (
-    <div className="drawer-overlay" onClick={onClose}>
-      <div className="drawer-panel" onClick={(e) => e.stopPropagation()}>
-        <div className="drawer-header">
-          <h2>{product.name}</h2>
-          <button className="drawer-close" onClick={onClose} aria-label="Close">×</button>
+    <div className="detail-panel">
+      <div>
+        <div className="detail-label">Description</div>
+        <div>{product.description || <span className="minisub">No description</span>}</div>
+      </div>
+      <div>
+        <div className="detail-label">Stock vs reorder ({reorderThreshold})</div>
+        <div
+          className="reorder-track"
+          role="img"
+          aria-label={`${quantityOnHand} on hand, reorder point ${reorderThreshold}`}
+        >
+          <div
+            className="reorder-fill"
+            style={{ width: `${fillPct}%`, background: STOCK_BAR_COLOR[level.className] }}
+          />
+          {reorderThreshold > 0 && <div className="reorder-tick" style={{ left: `${tickPct}%` }} />}
         </div>
-        <div className="drawer-body">
-          <div>
-            <div className="drawer-field-label">SKU</div>
-            <div className="mono">{product.sku}</div>
-          </div>
-          <div>
-            <div className="drawer-field-label">Category</div>
-            <div>{product.categoryName}</div>
-          </div>
-          {product.description && (
+        <div className="minisub">{reorderCaption}</div>
+      </div>
+      <div>
+        <div className="detail-label">Last movement</div>
+        {loadingMovement ? (
+          <span className="minisub">Loading…</span>
+        ) : lastMovement && movementQty ? (
+          <>
             <div>
-              <div className="drawer-field-label">Description</div>
-              <div>{product.description}</div>
+              {lastMovement.reason || lastMovement.type}{' '}
+              <span className="mono" style={{ fontWeight: 600, color: movementQty.color }}>{movementQty.text}</span>
             </div>
-          )}
-          <div>
-            <div className="drawer-field-label">Unit Price</div>
-            <div className="mono" style={{ fontSize: '1.1rem', fontWeight: 700 }}>
-              ${product.unitPrice.toFixed(2)}
+            <div className="minisub">
+              {new Date(lastMovement.createdAt).toLocaleString(undefined, {
+                day: 'numeric',
+                month: 'short',
+                year: 'numeric',
+                hour: 'numeric',
+                minute: '2-digit',
+              })}
             </div>
-          </div>
-          <div>
-            <div className="drawer-field-label">Stock Level</div>
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 6 }}>
-              <span className="mono" style={{ fontSize: '1.4rem', fontWeight: 700 }}>
-                {product.quantityOnHand}
-              </span>
-              <span className="minisub">/ {product.reorderThreshold * 3} units (est.)</span>
-            </div>
-            <div className="stock-level">
-              <div className="stock-bar-track">
-                <div
-                  className="stock-bar-fill"
-                  style={{ width: `${level.pct}%`, background: STOCK_BAR_COLOR[level.className] }}
-                />
-              </div>
-              <span className={`stock-pill ${level.className}`}>{level.label}</span>
-            </div>
-          </div>
-          <div>
-            <div className="drawer-field-label">Recent Movements</div>
-            {loadingMovements ? (
-              <p className="minisub">Loading…</p>
-            ) : movements.length === 0 ? (
-              <p className="minisub">No movements recorded.</p>
-            ) : (
-              movements.map((m) => (
-                <div key={m.id} className="drawer-movement-row">
-                  <div className="drawer-movement-dot" style={{ background: MOVEMENT_DOT_COLOR[m.type] }} />
-                  <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: '0.8rem' }}>{m.reason || m.type}</div>
-                    <div className="mono minisub" style={{ fontSize: '0.7rem' }}>
-                      {new Date(m.createdAt).toLocaleString()}
-                    </div>
-                  </div>
-                  <span
-                    className="mono"
-                    style={{ fontSize: '0.8rem', fontWeight: 600, color: m.quantity > 0 ? '#3dd68c' : '#e05252' }}
-                  >
-                    {m.quantity > 0 ? '+' : ''}{m.quantity}
-                  </span>
-                </div>
-              ))
-            )}
-          </div>
-        </div>
+          </>
+        ) : (
+          <span className="minisub">No movements recorded.</span>
+        )}
       </div>
     </div>
   );
@@ -161,7 +146,8 @@ export default function ProductsPage() {
   const [newCategoryName, setNewCategoryName] = useState('');
   const [showInactive, setShowInactive] = useState(false);
   const [generatingDescription, setGeneratingDescription] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  // One row open at a time: opening another row closes the current one.
+  const [expandedId, setExpandedId] = useState<number | null>(null);
 
   async function refresh() {
     setLoading(true);
@@ -278,7 +264,6 @@ export default function ProductsPage() {
           )}
         </div>
       </div>
-      <p className="minisub page-hint">Click a product name for details.</p>
 
       {!isAuthenticated && (
         <p className="info-banner">
@@ -390,6 +375,7 @@ export default function ProductsPage() {
         <table className="data-table">
           <thead>
             <tr>
+              <th className="expand-col"><span className="sr-only">Details</span></th>
               <th>SKU</th>
               <th>Name</th>
               <th>Category</th>
@@ -402,19 +388,29 @@ export default function ProductsPage() {
           <tbody>
             {products.map((p) => {
               const level = stockLevel(p.quantityOnHand, p.reorderThreshold);
+              const expanded = expandedId === p.id;
+              const toggle = () => setExpandedId(expanded ? null : p.id);
+              const rowClass = [
+                !p.isActive ? 'row-inactive' : p.isLowStock ? 'row-warning' : '',
+                expanded ? 'row-expanded' : '',
+              ].filter(Boolean).join(' ');
               return (
-              <tr
-                key={p.id}
-                className={!p.isActive ? 'row-inactive' : p.isLowStock ? 'row-warning' : ''}
-                onClick={() => setSelectedProduct(p)}
-                style={{ cursor: 'pointer' }}
-              >
-                <td className="mono nowrap">{p.sku}</td>
-                <td className="nowrap">
-                  <button type="button" className="link-button" onClick={() => setSelectedProduct(p)}>
-                    {p.name}
+              <Fragment key={p.id}>
+              <tr className={rowClass} onClick={toggle} style={{ cursor: 'pointer' }}>
+                <td className="expand-col" onClick={(e) => e.stopPropagation()}>
+                  <button
+                    type="button"
+                    className={`expand-btn${expanded ? ' open' : ''}`}
+                    onClick={toggle}
+                    aria-expanded={expanded}
+                    aria-controls={`product-detail-${p.id}`}
+                    aria-label={`${expanded ? 'Hide' : 'Show'} details for ${p.name}`}
+                  >
+                    <span className="expand-chevron" aria-hidden="true">›</span>
                   </button>
                 </td>
+                <td className="mono nowrap">{p.sku}</td>
+                <td className="nowrap"><span className="product-name">{p.name}</span></td>
                 <td className="nowrap">{p.categoryName}</td>
                 <td className="mono nowrap">${p.unitPrice.toFixed(2)}</td>
                 <td>
@@ -453,19 +449,24 @@ export default function ProductsPage() {
                   )}
                 </td>
               </tr>
+              {expanded && (
+                <tr className="detail-row" id={`product-detail-${p.id}`}>
+                  <td colSpan={8}>
+                    <ProductDetailPanel product={p} />
+                  </td>
+                </tr>
+              )}
+              </Fragment>
               );
             })}
             {products.length === 0 && (
               <tr>
-                <td colSpan={7} className="empty-state">No products yet. Create one above.</td>
+                <td colSpan={8} className="empty-state">No products yet. Create one above.</td>
               </tr>
             )}
           </tbody>
         </table>
         </div>
-      )}
-      {selectedProduct && (
-        <ProductDetailDrawer product={selectedProduct} onClose={() => setSelectedProduct(null)} />
       )}
     </div>
   );

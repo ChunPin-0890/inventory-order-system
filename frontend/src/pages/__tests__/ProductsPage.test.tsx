@@ -7,7 +7,7 @@ import * as productsApi from '../../api/products';
 import * as categoriesApi from '../../api/categories';
 import * as stockMovementsApi from '../../api/stockMovements';
 import { useAuth } from '../../auth/AuthContext';
-import type { Product } from '../../types';
+import type { Product, StockMovement } from '../../types';
 
 vi.mock('../../auth/AuthContext', () => ({
   useAuth: vi.fn(),
@@ -18,9 +18,33 @@ const mockProducts: Product[] = [
     id: 1, sku: 'SKU-A', name: 'Widget A', description: 'A handy widget', categoryId: 1, categoryName: 'Hardware',
     unitPrice: 5, quantityOnHand: 10, reorderThreshold: 2, isLowStock: false, isActive: true, createdAt: '2026-01-01T00:00:00Z',
   },
+  {
+    id: 2, sku: 'SKU-B', name: 'Widget B', description: 'A scarce widget', categoryId: 1, categoryName: 'Hardware',
+    unitPrice: 3, quantityOnHand: 1, reorderThreshold: 2, isLowStock: true, isActive: true, createdAt: '2026-01-01T00:00:00Z',
+  },
 ];
 
-describe('ProductsPage — opening product details', () => {
+// The API returns movements newest first; the panel shows the first one.
+const mockMovements: StockMovement[] = [
+  {
+    id: 2, productId: 1, productName: 'Widget A', type: 'StockOut', quantity: 3,
+    reason: 'Order ORD-1', orderId: 1, createdAt: '2026-06-08T06:49:00Z',
+  },
+  {
+    id: 1, productId: 1, productName: 'Widget A', type: 'StockIn', quantity: 13,
+    reason: 'Initial stock', orderId: null, createdAt: '2026-06-01T06:49:00Z',
+  },
+];
+
+function renderPage() {
+  return render(
+    <MemoryRouter>
+      <ProductsPage />
+    </MemoryRouter>,
+  );
+}
+
+describe('ProductsPage — expandable product rows', () => {
   beforeEach(() => {
     vi.mocked(useAuth).mockReturnValue({
       user: null,
@@ -31,30 +55,78 @@ describe('ProductsPage — opening product details', () => {
     });
     vi.spyOn(productsApi, 'getProducts').mockResolvedValue(mockProducts);
     vi.spyOn(categoriesApi, 'getCategories').mockResolvedValue([{ id: 1, name: 'Hardware' }]);
-    vi.spyOn(stockMovementsApi, 'getStockMovements').mockResolvedValue([]);
+    vi.spyOn(stockMovementsApi, 'getStockMovements').mockResolvedValue(mockMovements);
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
   });
 
-  it('shows a hint that product names open details', async () => {
-    render(<MemoryRouter><ProductsPage /></MemoryRouter>);
+  it('starts collapsed, with a toggle button per row', async () => {
+    renderPage();
 
-    expect(await screen.findByText('Click a product name for details.')).toBeInTheDocument();
+    const toggleA = await screen.findByRole('button', { name: 'Show details for Widget A' });
+    expect(toggleA).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('button', { name: 'Show details for Widget B' })).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByText('A handy widget')).not.toBeInTheDocument();
   });
 
-  it('opens the detail drawer when the product name button is clicked', async () => {
+  it('expands to show description, reorder status and the last movement', async () => {
     const user = userEvent.setup();
-    render(<MemoryRouter><ProductsPage /></MemoryRouter>);
+    renderPage();
 
-    const nameButton = await screen.findByRole('button', { name: 'Widget A' });
-    expect(screen.queryByLabelText('Close')).not.toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'Show details for Widget A' }));
 
-    await user.click(nameButton);
-
-    // The drawer renders a Close button and the product's description.
-    expect(await screen.findByLabelText('Close')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Hide details for Widget A' })).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByText('A handy widget')).toBeInTheDocument();
+    expect(screen.getByText('8 above reorder point')).toBeInTheDocument();
+    // Last movement is the newest one (a sale), so it shows a minus sign, not a plus.
+    expect(await screen.findByText('Order ORD-1')).toBeInTheDocument();
+    expect(screen.getByText('−3')).toBeInTheDocument();
+  });
+
+  it('says how far below the reorder point a low-stock product is', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: 'Show details for Widget B' }));
+
+    expect(screen.getByText('1 below reorder point')).toBeInTheDocument();
+  });
+
+  it('collapses again when the toggle is clicked a second time', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: 'Show details for Widget A' }));
+    expect(screen.getByText('A handy widget')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Hide details for Widget A' }));
+    expect(screen.queryByText('A handy widget')).not.toBeInTheDocument();
+  });
+
+  it('keeps only one row open at a time', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByRole('button', { name: 'Show details for Widget A' }));
+    expect(screen.getByText('A handy widget')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Show details for Widget B' }));
+
+    expect(screen.getByText('A scarce widget')).toBeInTheDocument();
+    expect(screen.queryByText('A handy widget')).not.toBeInTheDocument();
+  });
+
+  it('also toggles when the row itself is clicked, without double-toggling via the button', async () => {
+    const user = userEvent.setup();
+    renderPage();
+
+    await user.click(await screen.findByText('Widget A'));
+    expect(screen.getByText('A handy widget')).toBeInTheDocument();
+
+    // The chevron sits inside the row; its click must not bubble and toggle twice.
+    await user.click(screen.getByRole('button', { name: 'Hide details for Widget A' }));
+    expect(screen.queryByText('A handy widget')).not.toBeInTheDocument();
   });
 });
