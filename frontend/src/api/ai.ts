@@ -15,3 +15,19 @@ export async function generateProductDescription(
   );
   return data.description;
 }
+
+export interface SuggestPriceRequest {
+  productName: string;
+  categoryName: string;
+  description?: string;
+}
+
+export interface PriceSuggestion {
+  suggestedPrice: number;
+  reasoning: string;
+}
+
+export async function suggestPrice(request: SuggestPriceRequest): Promise<PriceSuggestion> {
+  const { data } = await apiClient.post<PriceSuggestion>('/api/ai/suggest-price', request);
+  return data;
+}

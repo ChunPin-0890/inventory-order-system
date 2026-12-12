@@ -8,7 +8,7 @@ import {
   reactivateProduct,
 } from '../api/products';
 import { createCategory, getCategories } from '../api/categories';
-import { generateProductDescription } from '../api/ai';
+import { generateProductDescription, suggestPrice, type PriceSuggestion } from '../api/ai';
 import { getStockMovements } from '../api/stockMovements';
 import type { Category, CreateProductRequest, Product, StockMovement } from '../types';
 import { useAuth } from '../auth/AuthContext';
@@ -146,6 +146,9 @@ export default function ProductsPage() {
   const [newCategoryName, setNewCategoryName] = useState('');
   const [showInactive, setShowInactive] = useState(false);
   const [generatingDescription, setGeneratingDescription] = useState(false);
+  const [suggestingPrice, setSuggestingPrice] = useState(false);
+  // Remembers which inputs the suggestion was made for, so it hides once they change.
+  const [priceSuggestion, setPriceSuggestion] = useState<(PriceSuggestion & { inputs: string }) | null>(null);
   // One row open at a time: opening another row closes the current one.
   const [expandedId, setExpandedId] = useState<number | null>(null);
 
@@ -177,6 +180,7 @@ export default function ProductsPage() {
     try {
       await createProduct(form);
       setForm(emptyForm(categories[0]?.id ?? 0));
+      setPriceSuggestion(null);
       setShowForm(false);
       await refresh();
     } catch (err: unknown) {
@@ -208,6 +212,34 @@ export default function ProductsPage() {
       setError(message);
     } finally {
       setGeneratingDescription(false);
+    }
+  }
+
+  const priceInputs = JSON.stringify([form.name, form.categoryId, form.description]);
+
+  async function handleSuggestPrice() {
+    if (!form.name.trim()) {
+      setError('Enter a product name first so the AI has something to price.');
+      return;
+    }
+    const categoryName = categories.find((c) => c.id === form.categoryId)?.name ?? '';
+    setSuggestingPrice(true);
+    setPriceSuggestion(null);
+    try {
+      const suggestion = await suggestPrice({
+        productName: form.name,
+        categoryName,
+        description: form.description,
+      });
+      setPriceSuggestion({ ...suggestion, inputs: priceInputs });
+      setError(null);
+    } catch (err: unknown) {
+      const message =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ??
+        (err instanceof Error ? err.message : 'Failed to suggest a price');
+      setError(message);
+    } finally {
+      setSuggestingPrice(false);
     }
   }
 
@@ -346,6 +378,26 @@ export default function ProductsPage() {
               onChange={(e) => setForm({ ...form, reorderThreshold: Number(e.target.value) })}
             />
           </label>
+          <div className="price-suggest-row">
+            <button type="button" className="btn small" onClick={handleSuggestPrice} disabled={suggestingPrice}>
+              {suggestingPrice ? 'Suggesting…' : '✨ Suggest price'}
+            </button>
+            {priceSuggestion?.inputs === priceInputs && (
+              <div className="price-suggestion" role="status">
+                <div>
+                  AI suggestion: <span className="mono">${priceSuggestion.suggestedPrice.toFixed(2)}</span>
+                </div>
+                <div className="minisub">{priceSuggestion.reasoning}</div>
+                <button
+                  type="button"
+                  className="btn small"
+                  onClick={() => setForm((f) => ({ ...f, unitPrice: priceSuggestion.suggestedPrice }))}
+                >
+                  Use this price
+                </button>
+              </div>
+            )}
+          </div>
           <button className="btn primary" type="submit">Create Product</button>
 
           <div className="new-category-row">

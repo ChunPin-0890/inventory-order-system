@@ -5,6 +5,7 @@ import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import ProductsPage from '../ProductsPage';
 import * as productsApi from '../../api/products';
 import * as categoriesApi from '../../api/categories';
+import * as aiApi from '../../api/ai';
 import * as stockMovementsApi from '../../api/stockMovements';
 import { useAuth } from '../../auth/AuthContext';
 import type { Product, StockMovement } from '../../types';
@@ -128,5 +129,79 @@ describe('ProductsPage — expandable product rows', () => {
     // The chevron sits inside the row; its click must not bubble and toggle twice.
     await user.click(screen.getByRole('button', { name: 'Hide details for Widget A' }));
     expect(screen.queryByText('A handy widget')).not.toBeInTheDocument();
+  });
+});
+
+describe('ProductsPage — price suggestion', () => {
+  beforeEach(() => {
+    vi.mocked(useAuth).mockReturnValue({
+      user: null,
+      isAuthenticated: true,
+      isAdmin: false,
+      login: vi.fn(),
+      logout: vi.fn(),
+    });
+    vi.spyOn(productsApi, 'getProducts').mockResolvedValue(mockProducts);
+    vi.spyOn(categoriesApi, 'getCategories').mockResolvedValue([{ id: 1, name: 'Hardware' }]);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  async function openForm() {
+    const user = userEvent.setup();
+    renderPage();
+    await screen.findByText('Widget A');
+    await user.click(screen.getByRole('button', { name: '+ New Product' }));
+    return user;
+  }
+
+  it('shows the suggestion and only fills the price when asked', async () => {
+    const spy = vi.spyOn(aiApi, 'suggestPrice').mockResolvedValue({ suggestedPrice: 12.5, reasoning: 'Typical price.' });
+    const user = await openForm();
+
+    await user.type(screen.getByLabelText('Name'), 'Organizer');
+    await user.click(screen.getByRole('button', { name: /Suggest price/ }));
+
+    expect(await screen.findByText('$12.50')).toBeInTheDocument();
+    expect(screen.getByText('Typical price.')).toBeInTheDocument();
+    expect(spy).toHaveBeenCalledWith({ productName: 'Organizer', categoryName: 'Hardware', description: '' });
+    expect(screen.getByLabelText('Unit Price')).toHaveValue(0);
+
+    await user.click(screen.getByRole('button', { name: 'Use this price' }));
+    expect(screen.getByLabelText('Unit Price')).toHaveValue(12.5);
+  });
+
+  it('hides the suggestion once the product name changes', async () => {
+    vi.spyOn(aiApi, 'suggestPrice').mockResolvedValue({ suggestedPrice: 12.5, reasoning: 'Typical price.' });
+    const user = await openForm();
+
+    await user.type(screen.getByLabelText('Name'), 'Organizer');
+    await user.click(screen.getByRole('button', { name: /Suggest price/ }));
+    await screen.findByText('$12.50');
+    await user.type(screen.getByLabelText('Name'), ' XL');
+
+    expect(screen.queryByText('$12.50')).not.toBeInTheDocument();
+  });
+
+  it('asks for a name before calling the API', async () => {
+    const spy = vi.spyOn(aiApi, 'suggestPrice');
+    const user = await openForm();
+
+    await user.click(screen.getByRole('button', { name: /Suggest price/ }));
+
+    expect(screen.getByText('Enter a product name first so the AI has something to price.')).toBeInTheDocument();
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('shows the server message when the suggestion fails', async () => {
+    vi.spyOn(aiApi, 'suggestPrice').mockRejectedValue({ response: { data: { message: 'Groq is not configured.' } } });
+    const user = await openForm();
+
+    await user.type(screen.getByLabelText('Name'), 'Organizer');
+    await user.click(screen.getByRole('button', { name: /Suggest price/ }));
+
+    expect(await screen.findByText('Groq is not configured.')).toBeInTheDocument();
   });
 });

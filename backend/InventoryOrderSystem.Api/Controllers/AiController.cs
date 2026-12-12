@@ -12,7 +12,13 @@ public class AiController : ControllerBase
 {
     private readonly IProductDescriptionService _service;
 
-    public AiController(IProductDescriptionService service) => _service = service;
+    private readonly IPriceSuggestionService _priceService;
+
+    public AiController(IProductDescriptionService service, IPriceSuggestionService priceService)
+    {
+        _service = service;
+        _priceService = priceService;
+    }
 
     // Description generation is only useful while creating/editing a product, which already
     // requires being signed in, so no [AllowAnonymous] here (also keeps API usage/cost attributable).
@@ -22,6 +28,21 @@ public class AiController : ControllerBase
         try
         {
             var result = await _service.GenerateAsync(request, ct);
+            return Ok(result);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    // Returns a suggestion only; the price is saved when the user creates the product.
+    [HttpPost("suggest-price")]
+    public async Task<ActionResult<SuggestPriceResponse>> SuggestPrice(SuggestPriceRequest request, CancellationToken ct)
+    {
+        try
+        {
+            var result = await _priceService.SuggestAsync(request, ct);
             return Ok(result);
         }
         catch (InvalidOperationException ex)

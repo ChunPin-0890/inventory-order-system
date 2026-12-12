@@ -47,6 +47,7 @@ builder.Services.AddScoped<ISupplierService, SupplierService>();
 builder.Services.AddScoped<IPurchaseOrderService, PurchaseOrderService>();
 builder.Services.AddScoped<IStockMovementService, StockMovementService>();
 builder.Services.AddHttpClient<IProductDescriptionService, ProductDescriptionService>();
+builder.Services.AddHttpClient<IPriceSuggestionService, PriceSuggestionService>();
 
 // --- JWT authentication ---
 var jwtKey = builder.Configuration["Jwt:Key"]
