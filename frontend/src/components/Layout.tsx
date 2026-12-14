@@ -2,25 +2,55 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 import { useTheme } from '../theme/ThemeContext';
+import NavIcon, { type NavIconName } from './NavIcon';
 
 const navLinkClass = ({ isActive }: { isActive: boolean }) => (isActive ? 'nav-link active' : 'nav-link');
+
+interface NavItem {
+  to: string;
+  label: string;
+  icon: NavIconName;
+  signedInOnly?: boolean;
+}
+
+const NAV_GROUPS: { title?: string; items: NavItem[] }[] = [
+  { items: [{ to: '/dashboard', label: 'Dashboard', icon: 'dashboard', signedInOnly: true }] },
+  {
+    title: 'Inventory',
+    items: [
+      { to: '/products', label: 'Products', icon: 'products' },
+      { to: '/stock-movements', label: 'Stock Movements', icon: 'movements', signedInOnly: true },
+    ],
+  },
+  { title: 'Sales', items: [{ to: '/orders', label: 'Sales Orders', icon: 'orders', signedInOnly: true }] },
+  {
+    title: 'Purchasing',
+    items: [
+      { to: '/purchase-orders', label: 'Purchase Orders', icon: 'purchases', signedInOnly: true },
+      { to: '/suppliers', label: 'Suppliers', icon: 'suppliers', signedInOnly: true },
+    ],
+  },
+  { items: [{ to: '/about', label: 'About', icon: 'about' }] },
+];
 
 function NavLinks({ isAuthenticated, onNavigate }: { isAuthenticated: boolean; onNavigate?: () => void }) {
   return (
     <>
-      {isAuthenticated && <NavLink to="/dashboard" className={navLinkClass} onClick={onNavigate}>Dashboard</NavLink>}
-      <NavLink to="/products" className={navLinkClass} onClick={onNavigate}>Products</NavLink>
-      {isAuthenticated && <NavLink to="/orders" className={navLinkClass} onClick={onNavigate}>Sales Orders</NavLink>}
-      {isAuthenticated && <NavLink to="/stock-movements" className={navLinkClass} onClick={onNavigate}>Stock Movements</NavLink>}
-      {isAuthenticated && <NavLink to="/purchase-orders" className={navLinkClass} onClick={onNavigate}>Purchase Orders</NavLink>}
-      {isAuthenticated && <NavLink to="/suppliers" className={navLinkClass} onClick={onNavigate}>Suppliers</NavLink>}
-      <NavLink
-        to="/about"
-        className={(state) => `${navLinkClass(state)} nav-about`}
-        onClick={onNavigate}
-      >
-        About
-      </NavLink>
+      {NAV_GROUPS.map((group) => {
+        const items = group.items.filter((item) => isAuthenticated || !item.signedInOnly);
+        if (items.length === 0) return null;
+        return (
+          <div key={items[0].to} className="nav-group">
+            {group.title && <p className="nav-group-title">{group.title}</p>}
+            {items.map((item) => (
+              <NavLink key={item.to} to={item.to} className={navLinkClass} onClick={onNavigate}>
+                <NavIcon name={item.icon} />
+                {item.label}
+              </NavLink>
+            ))}
+          </div>
+        );
+      })}
     </>
   );
 }
