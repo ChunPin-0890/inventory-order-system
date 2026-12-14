@@ -11,6 +11,7 @@ import { getSuppliers } from '../api/suppliers';
 import { getProducts } from '../api/products';
 import type { CreatePurchaseOrderRequest, PurchaseOrder, PurchaseOrderStatus, Product, Supplier } from '../types';
 import { useAuth } from '../auth/AuthContext';
+import { onOrderByProduct } from '../utils/onOrder';
 
 interface DraftLine {
   productId: number | '';
@@ -51,6 +52,8 @@ export default function PurchaseOrdersPage() {
     () => (statusFilter ? purchaseOrders.filter((po) => po.status === statusFilter) : purchaseOrders),
     [purchaseOrders, statusFilter],
   );
+
+  const onOrder = useMemo(() => onOrderByProduct(purchaseOrders), [purchaseOrders]);
 
   async function refresh() {
     setLoading(true);
@@ -272,10 +275,19 @@ export default function PurchaseOrdersPage() {
                     .filter((l) => l.productId === product.id)
                     .reduce((sum, l) => sum + l.quantity, 0);
                   const before = product.quantityOnHand + earlier;
+                  const pending = onOrder.get(product.id);
                   return (
-                    <span className="order-effect">
-                      {before} now, {before + line.quantity} after receiving
-                    </span>
+                    <>
+                      <span className="order-effect">
+                        {before} now, {before + line.quantity} after receiving
+                      </span>
+                      {!!pending?.ordered && (
+                        <span className="order-effect on-order">{pending.ordered} already on order, not yet received</span>
+                      )}
+                      {!!pending?.draft && (
+                        <span className="order-effect on-order">{pending.draft} already in a draft order</span>
+                      )}
+                    </>
                   );
                 })()}
               </div>

@@ -10,6 +10,8 @@ import {
 import { createCategory, getCategories } from '../api/categories';
 import { generateProductDescription, suggestPrice, type PriceSuggestion } from '../api/ai';
 import { getStockMovements } from '../api/stockMovements';
+import { getPurchaseOrders } from '../api/purchaseOrders';
+import { onOrderByProduct, type OnOrder } from '../utils/onOrder';
 import type { Category, CreateProductRequest, Product, StockMovement } from '../types';
 import { useAuth } from '../auth/AuthContext';
 
@@ -169,6 +171,17 @@ export default function ProductsPage() {
       setLoading(false);
     }
   }
+
+  const [onOrder, setOnOrder] = useState<Map<number, OnOrder>>(new Map());
+
+  // Only signed-in users can read purchase orders. The note is an extra, so if this fails the
+  // product list still works without it.
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    getPurchaseOrders()
+      .then((list) => setOnOrder(onOrderByProduct(list)))
+      .catch(() => setOnOrder(new Map()));
+  }, [isAuthenticated]);
 
   useEffect(() => {
     refresh();
@@ -488,6 +501,12 @@ export default function ProductsPage() {
                       >
                         Restock
                       </Link>
+                      {!!onOrder.get(p.id)?.ordered && (
+                        <div className="on-order">{onOrder.get(p.id)!.ordered} on order</div>
+                      )}
+                      {!!onOrder.get(p.id)?.draft && (
+                        <div className="on-order">{onOrder.get(p.id)!.draft} in draft</div>
+                      )}
                     </div>
                   )}
                 </td>

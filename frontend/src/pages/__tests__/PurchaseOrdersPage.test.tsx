@@ -195,4 +195,11 @@ describe('PurchaseOrdersPage opened from a Restock button', () => {
     await screen.findByText('+ Restock from Supplier');
     expect(screen.queryByRole('button', { name: 'Create Purchase Order' })).not.toBeInTheDocument();
   });
+
+  it('says in the form when the product is already on order', async () => {
+    vi.spyOn(purchaseOrdersApi, 'getPurchaseOrders').mockResolvedValue([makePO({ status: 'Ordered' })]);
+    renderAt('/purchase-orders?product=1');
+
+    expect(await screen.findByText('20 already on order, not yet received')).toBeInTheDocument();
+  });
 });

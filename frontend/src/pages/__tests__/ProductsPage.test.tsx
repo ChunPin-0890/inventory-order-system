@@ -4,11 +4,12 @@ import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import ProductsPage from '../ProductsPage';
 import * as productsApi from '../../api/products';
+import * as purchaseOrdersApi from '../../api/purchaseOrders';
 import * as categoriesApi from '../../api/categories';
 import * as aiApi from '../../api/ai';
 import * as stockMovementsApi from '../../api/stockMovements';
 import { useAuth } from '../../auth/AuthContext';
-import type { Product, StockMovement } from '../../types';
+import type { Product, PurchaseOrder, PurchaseOrderStatus, StockMovement } from '../../types';
 
 vi.mock('../../auth/AuthContext', () => ({
   useAuth: vi.fn(),
@@ -221,6 +222,7 @@ describe('ProductsPage Restock button', () => {
     });
     vi.spyOn(productsApi, 'getProducts').mockResolvedValue(mockProducts);
     vi.spyOn(categoriesApi, 'getCategories').mockResolvedValue([{ id: 1, name: 'Hardware' }]);
+    vi.spyOn(purchaseOrdersApi, 'getPurchaseOrders').mockResolvedValue([]);
     renderPage();
 
     expect(await screen.findByRole('link', { name: 'Restock Widget B' })).toHaveAttribute(
@@ -228,5 +230,39 @@ describe('ProductsPage Restock button', () => {
       '/purchase-orders?product=2',
     );
     expect(screen.queryByRole('link', { name: 'Restock Widget A' })).not.toBeInTheDocument();
+  });
+});
+
+describe('ProductsPage on-order note', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('shows what is still to arrive beside the Restock button', async () => {
+    vi.mocked(useAuth).mockReturnValue({
+      user: null,
+      isAuthenticated: true,
+      isAdmin: false,
+      login: vi.fn(),
+      logout: vi.fn(),
+    });
+    vi.spyOn(productsApi, 'getProducts').mockResolvedValue(mockProducts);
+    vi.spyOn(categoriesApi, 'getCategories').mockResolvedValue([{ id: 1, name: 'Hardware' }]);
+    const po = (id: number, status: PurchaseOrderStatus, orderedQuantity: number, receivedQuantity = 0): PurchaseOrder => ({
+      id, poNumber: `PO-${id}`, supplierId: 1, supplierName: 'Acme', status,
+      createdAt: '2026-01-01T00:00:00Z', orderedAt: null, expectedAt: null,
+      items: [{ id, productId: 2, productName: 'Widget B', orderedQuantity, receivedQuantity }],
+    });
+    vi.spyOn(purchaseOrdersApi, 'getPurchaseOrders').mockResolvedValue([
+      po(1, 'Ordered', 100, 40),
+      po(2, 'Draft', 5),
+      po(3, 'Received', 30, 30),
+      po(4, 'Cancelled', 7),
+    ]);
+    renderPage();
+
+    // Only the unreceived 60 of the sent order counts; received and cancelled orders don't.
+    expect(await screen.findByText('60 on order')).toBeInTheDocument();
+    expect(screen.getByText('5 in draft')).toBeInTheDocument();
   });
 });

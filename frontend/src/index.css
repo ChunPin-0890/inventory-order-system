@@ -651,6 +651,8 @@ body {
 
 .nav-link, .brand { white-space: nowrap; }
 .restock-action { margin-top: 0.35rem; }
+.on-order { margin-top: 0.25rem; font-size: 0.75rem; color: var(--color-muted); }
+.order-effect.on-order { margin-top: 0; font-size: 0.8rem; color: var(--color-text); }
 .page-sub { margin: 0.25rem 0 0; color: var(--color-muted); font-size: 0.85rem; }
 .order-effect { grid-column: 1 / -1; font-size: 0.8rem; color: var(--color-muted); }
 .order-effect.short { color: var(--color-danger); }
