@@ -174,6 +174,8 @@ export default function DashboardPage() {
                   allowDecimals={false}
                 />
                 <Tooltip
+                  // The default highlight is a solid pale grey, far too bright on the dark theme.
+                  cursor={{ fill: "var(--color-text)", fillOpacity: 0.06 }}
                   contentStyle={{
                     background: "var(--color-surface)",
                     border: "1px solid var(--color-border)",

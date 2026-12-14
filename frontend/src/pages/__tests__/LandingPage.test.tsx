@@ -33,4 +33,13 @@ describe('LandingPage', () => {
     expect(screen.getByRole('link', { name: 'Go to Dashboard' })).toHaveAttribute('href', '/dashboard');
     expect(screen.queryByRole('link', { name: 'Sign in' })).not.toBeInTheDocument();
   });
+
+  it('links to the source code', () => {
+    renderAs(false);
+
+    expect(screen.getByRole('link', { name: 'View source on GitHub' })).toHaveAttribute(
+      'href',
+      'https://github.com/ChunPin-0890/inventory-order-system',
+    );
+  });
 });
