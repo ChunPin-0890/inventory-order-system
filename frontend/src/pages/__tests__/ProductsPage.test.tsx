@@ -266,3 +266,56 @@ describe('ProductsPage on-order note', () => {
     expect(screen.getByText('5 in draft')).toBeInTheDocument();
   });
 });
+
+describe('ProductsPage stock adjustment', () => {
+  beforeEach(() => {
+    vi.mocked(useAuth).mockReturnValue({
+      user: null,
+      isAuthenticated: true,
+      isAdmin: false,
+      login: vi.fn(),
+      logout: vi.fn(),
+    });
+    vi.spyOn(productsApi, 'getProducts').mockResolvedValue(mockProducts);
+    vi.spyOn(categoriesApi, 'getCategories').mockResolvedValue([{ id: 1, name: 'Hardware' }]);
+    vi.spyOn(purchaseOrdersApi, 'getPurchaseOrders').mockResolvedValue([]);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  async function openForm() {
+    const user = userEvent.setup();
+    renderPage();
+    await user.click(await screen.findByRole('button', { name: 'Adjust stock of Widget A' }));
+    return user;
+  }
+
+  it('saves the typed quantity and reason, then confirms it', async () => {
+    const adjustSpy = vi
+      .spyOn(productsApi, 'adjustStock')
+      .mockResolvedValue({ ...mockProducts[0], quantityOnHand: 7 });
+    const user = await openForm();
+    const save = screen.getByRole('button', { name: 'Save adjustment' });
+
+    await user.type(screen.getByLabelText('Change by'), '-3');
+    expect(save).toBeDisabled(); // a reason is required
+    await user.type(screen.getByLabelText('Reason'), 'Damaged');
+    expect(screen.getByText('Stock: 10 → 7')).toBeInTheDocument();
+    await user.click(save);
+
+    expect(adjustSpy).toHaveBeenCalledWith(1, -3, 'Damaged');
+    expect(await screen.findByRole('status')).toHaveTextContent('Widget A now has 7 in stock.');
+  });
+
+  it('will not remove more than is in stock', async () => {
+    const user = await openForm();
+
+    await user.type(screen.getByLabelText('Change by'), '-11');
+    await user.type(screen.getByLabelText('Reason'), 'Count');
+
+    expect(screen.getByText('Only 10 in stock to remove.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Save adjustment' })).toBeDisabled();
+  });
+});

@@ -14,6 +14,8 @@ import { getPurchaseOrders } from '../api/purchaseOrders';
 import { onOrderByProduct, type OnOrder } from '../utils/onOrder';
 import type { Category, CreateProductRequest, Product, StockMovement } from '../types';
 import { useAuth } from '../auth/AuthContext';
+import SuccessMessage from '../components/SuccessMessage';
+import AdjustStockForm from '../components/AdjustStockForm';
 
 function emptyForm(categoryId: number): CreateProductRequest {
   return {
@@ -142,6 +144,8 @@ export default function ProductsPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
+  const [adjustingId, setAdjustingId] = useState<number | null>(null);
   const [form, setForm] = useState<CreateProductRequest>(emptyForm(0));
   const [showForm, setShowForm] = useState(false);
   const [showNewCategory, setShowNewCategory] = useState(false);
@@ -191,7 +195,9 @@ export default function ProductsPage() {
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     try {
+      setSuccess(null);
       await createProduct(form);
+      setSuccess(`Product "${form.name}" added.`);
       setForm(emptyForm(categories[0]?.id ?? 0));
       setPriceSuggestion(null);
       setShowForm(false);
@@ -271,12 +277,19 @@ export default function ProductsPage() {
     }
   }
 
-  async function handleAdjust(product: Product, delta: number) {
+  async function handleAdjust(product: Product, change: number, reason: string) {
+    setSuccess(null);
     try {
-      await adjustStock(product.id, delta, delta > 0 ? 'Manual restock' : 'Manual deduction');
+      const updated = await adjustStock(product.id, change, reason);
+      setAdjustingId(null);
+      setError(null);
+      setSuccess(`${product.name} now has ${updated.quantityOnHand} in stock.`);
       await refresh();
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to adjust stock');
+      const message =
+        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ??
+        (err instanceof Error ? err.message : 'Failed to adjust stock');
+      setError(message);
     }
   }
 
@@ -316,6 +329,7 @@ export default function ProductsPage() {
         </p>
       )}
 
+      <SuccessMessage message={success} onDismiss={() => setSuccess(null)} />
       {error && <p className="error-banner">{error}</p>}
 
       {showForm && (
@@ -516,8 +530,17 @@ export default function ProductsPage() {
                       <Link className="btn small" to={`/stock-movements?productId=${p.id}`}>History</Link>
                       {p.isActive ? (
                         <>
-                          <button className="btn small" onClick={() => handleAdjust(p, 10)}>+10</button>
-                          <button className="btn small" onClick={() => handleAdjust(p, -1)}>-1</button>
+                          <button
+                            className="btn small"
+                            aria-expanded={adjustingId === p.id}
+                            aria-label={`Adjust stock of ${p.name}`}
+                            onClick={() => {
+                              setSuccess(null);
+                              setAdjustingId(adjustingId === p.id ? null : p.id);
+                            }}
+                          >
+                            Adjust
+                          </button>
                           {isAdmin && (
                             <button className="btn small danger" onClick={() => handleDeactivate(p)}>Deactivate</button>
                           )}
@@ -533,6 +556,17 @@ export default function ProductsPage() {
                   )}
                 </td>
               </tr>
+              {adjustingId === p.id && (
+                <tr className="detail-row">
+                  <td colSpan={8}>
+                    <AdjustStockForm
+                      product={p}
+                      onSave={(change, reason) => handleAdjust(p, change, reason)}
+                      onCancel={() => setAdjustingId(null)}
+                    />
+                  </td>
+                </tr>
+              )}
               {expanded && (
                 <tr className="detail-row" id={`product-detail-${p.id}`}>
                   <td colSpan={8}>

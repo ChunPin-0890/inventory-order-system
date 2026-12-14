@@ -247,7 +247,7 @@ public class StockMovement
 }
 ```
 An **audit log row** — one row is written every time stock changes for any reason (initial
-stock, manual +10/-1 adjustment, an order consuming stock, a cancelled order restocking). This
+stock, a manual adjustment, an order consuming stock, a cancelled order restocking). This
 is what would power a future "stock history" report page.
 
 **`User.cs`**
@@ -997,8 +997,9 @@ though the server is the one that actually enforces it).
 {isAuthenticated ? (
   p.isActive ? (
     <>
-      <button className="btn small" onClick={() => handleAdjust(p, 10)}>+10</button>
-      <button className="btn small" onClick={() => handleAdjust(p, -1)}>-1</button>
+      <button className="btn small" onClick={() => setAdjustingId(adjustingId === p.id ? null : p.id)}>
+        Adjust
+      </button>
       {isAdmin && <button className="btn small danger" onClick={() => handleDeactivate(p)}>Deactivate</button>}
     </>
   ) : (
@@ -1008,10 +1009,15 @@ though the server is the one that actually enforces it).
   <span className="minisub">—</span>
 )}
 ```
-Nested conditional rendering: guests see a dash, authenticated users see stock-adjust buttons
+Nested conditional rendering: guests see a dash, authenticated users see the **Adjust** button
 (and Admins additionally see Deactivate), inactive products (only visible to Admins with the
 toggle on) show Reactivate instead. This is UI-layer role enforcement — remember, it's *only*
 a convenience; the real enforcement is the `[Authorize(Roles = "Admin")]` on the backend.
+
+**Adjust** opens `components/AdjustStockForm.tsx` in a row under the product. It asks for a signed
+quantity (kept as a string so a lone minus sign can be typed) and a reason, previews the result, and
+disables saving if the change is zero, would take stock below zero, or has no reason. The backend
+rejects negative stock too; the check here just says so before the request is sent.
 
 ```tsx
 async function handleGenerateDescription() {

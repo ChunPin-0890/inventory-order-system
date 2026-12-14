@@ -3,6 +3,7 @@ import { createOrder, getOrders, updateOrderStatus } from '../api/orders';
 import { getProducts } from '../api/products';
 import type { Order, OrderStatus, Product } from '../types';
 import { useAuth } from '../auth/AuthContext';
+import SuccessMessage from '../components/SuccessMessage';
 
 const NEXT_STATUS: Record<OrderStatus, OrderStatus[]> = {
   Pending: ['Confirmed', 'Cancelled'],
@@ -23,6 +24,7 @@ export default function OrdersPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [customerName, setCustomerName] = useState('');
   const [lines, setLines] = useState<DraftLine[]>([{ productId: '', quantity: 1 }]);
@@ -84,7 +86,9 @@ export default function OrdersPage() {
     }
 
     try {
-      await createOrder({ customerName, items });
+      setSuccess(null);
+      const created = await createOrder({ customerName, items });
+      setSuccess(`Sale ${created.orderNumber} created for ${created.customerName}.`);
       resetForm();
       setError(null);
       await refresh();
@@ -127,6 +131,7 @@ export default function OrdersPage() {
         onChange={(e) => setSearchInput(e.target.value)}
       />
 
+      <SuccessMessage message={success} onDismiss={() => setSuccess(null)} />
       {error && <p className="error-banner">{error}</p>}
 
       {showForm && (
@@ -174,13 +179,28 @@ export default function OrdersPage() {
                   return after < 0 ? (
                     <span className="order-effect short">Not enough stock: only {Math.max(before, 0)} available</span>
                   ) : (
-                    <span className="order-effect">Stock: {before} → {after}</span>
+                    <span className="order-effect">
+                      Stock: {before} → {after} · {line.quantity} × ${product.unitPrice.toFixed(2)} = $
+                      {(line.quantity * product.unitPrice).toFixed(2)}
+                    </span>
                   );
                 })()}
               </div>
             ))}
             <button type="button" className="btn small" onClick={addLine}>+ Add item</button>
           </div>
+
+          {lines.some((l) => l.productId !== '') && (
+            <div className="order-total">
+              Total{' '}
+              <span className="mono">
+                $
+                {lines
+                  .reduce((sum, l) => sum + l.quantity * (products.find((p) => p.id === l.productId)?.unitPrice ?? 0), 0)
+                  .toFixed(2)}
+              </span>
+            </div>
+          )}
 
           <button className="btn primary" type="submit">Place Order</button>
         </form>

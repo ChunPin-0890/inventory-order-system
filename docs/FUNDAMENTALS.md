@@ -96,10 +96,11 @@ deployment fails loudly and specifically, not with a confusing generic 500.
 
 ## Process 4: A React state change, start to finish
 
-Using the Products page's stock-adjust button (+10) as the concrete example:
+Using the Products page's stock adjustment as the concrete example:
 
-1. User clicks **+10** → `onClick={() => handleAdjust(product, 10)}` fires.
-2. `handleAdjust` calls `adjustStock(product.id, 10, 'Manual restock')` — an `await`ed API call.
+1. User clicks **Adjust**, enters `10` and a reason, and clicks **Save adjustment** → the form calls
+   `handleAdjust(product, 10, reason)`.
+2. `handleAdjust` calls `adjustStock(product.id, 10, reason)` — an `await`ed API call.
    Nothing in React re-renders yet; this is just a function executing.
 3. The API call resolves → `handleAdjust` calls `await refresh()`.
 4. `refresh()` calls `setProducts(productList)` (and `setLoading`, `setError`) — **this is the

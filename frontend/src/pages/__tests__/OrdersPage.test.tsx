@@ -92,6 +92,8 @@ describe('OrdersPage — multi-item order form', () => {
     await user.clear(quantityInputs[1]);
     await user.type(quantityInputs[1], '5');
 
+    // 3 x $5 + 5 x $3
+    expect(screen.getByText('$30.00')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Place Order' }));
 
     await waitFor(() => {
@@ -103,6 +105,7 @@ describe('OrdersPage — multi-item order form', () => {
         ],
       });
     });
+    expect(await screen.findByRole('status')).toHaveTextContent('Sale ORD-1 created for Grace Tan.');
   });
 
   it('does not submit when no product line is selected (blocked by required field)', async () => {

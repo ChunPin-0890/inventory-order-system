@@ -11,6 +11,7 @@ import { getSuppliers } from '../api/suppliers';
 import { getProducts } from '../api/products';
 import type { CreatePurchaseOrderRequest, PurchaseOrder, PurchaseOrderStatus, Product, Supplier } from '../types';
 import { useAuth } from '../auth/AuthContext';
+import SuccessMessage from '../components/SuccessMessage';
 import { onOrderByProduct } from '../utils/onOrder';
 
 interface DraftLine {
@@ -38,6 +39,7 @@ export default function PurchaseOrdersPage() {
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<PurchaseOrderStatus | ''>('');
 
   const [showForm, setShowForm] = useState(false);
@@ -140,7 +142,9 @@ export default function PurchaseOrdersPage() {
     };
 
     try {
-      await createPurchaseOrder(request);
+      setSuccess(null);
+      const created = await createPurchaseOrder(request);
+      setSuccess(`Purchase order ${created.poNumber} saved as a draft.`);
       resetForm();
       setError(null);
       await refresh();
@@ -192,7 +196,9 @@ export default function PurchaseOrdersPage() {
     }
 
     try {
+      setSuccess(null);
       await receivePurchaseOrder(po.id, { lines: linesToReceive });
+      setSuccess(`Stock received for ${po.poNumber}.`);
       setExpandedId(null);
       setError(null);
       await refresh();
@@ -225,6 +231,7 @@ export default function PurchaseOrdersPage() {
         </div>
       </div>
 
+      <SuccessMessage message={success} onDismiss={() => setSuccess(null)} />
       {error && <p className="error-banner">{error}</p>}
 
       {showForm && (

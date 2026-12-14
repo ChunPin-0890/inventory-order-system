@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { createSupplier, getSuppliers } from '../api/suppliers';
 import type { CreateSupplierRequest, Supplier } from '../types';
 import { useAuth } from '../auth/AuthContext';
+import SuccessMessage from '../components/SuccessMessage';
 
 function emptyForm(): CreateSupplierRequest {
   return { name: '', contactName: '', email: '', phone: '' };
@@ -13,6 +14,7 @@ export default function SuppliersPage() {
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState<CreateSupplierRequest>(emptyForm());
 
@@ -35,7 +37,9 @@ export default function SuppliersPage() {
   async function handleCreate(e: React.FormEvent) {
     e.preventDefault();
     try {
+      setSuccess(null);
       await createSupplier(form);
+      setSuccess(`Supplier "${form.name}" added.`);
       setForm(emptyForm());
       setShowForm(false);
       await refresh();
@@ -61,6 +65,7 @@ export default function SuppliersPage() {
         )}
       </div>
 
+      <SuccessMessage message={success} onDismiss={() => setSuccess(null)} />
       {error && <p className="error-banner">{error}</p>}
 
       {showForm && (
