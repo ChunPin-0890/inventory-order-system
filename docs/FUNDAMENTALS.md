@@ -31,7 +31,7 @@ customer places an order for 2 products:
 5. Once every line item succeeds, the `Order` + `OrderItem` rows are added, total calculated,
    and `transaction.CommitAsync()` makes it all permanent at once.
 6. If anything threw, disposing the uncommitted transaction rolls it all back. If the reason was a
-   lost race (a `RowVersion` conflict, a deadlock, or a clashing order number), `CreateAsync` clears
+   lost race (a `RowVersion` conflict or a deadlock), `CreateAsync` clears
    the change tracker, waits a short random time, and tries the **whole order** again, up to 10 times.
 
 The stress tests in `InventoryOrderSystem.Tests/SqlServer` found why this design is needed. Retrying

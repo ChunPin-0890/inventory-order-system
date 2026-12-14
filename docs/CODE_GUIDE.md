@@ -451,7 +451,7 @@ data, up to 3 attempts.
 conversation (`CreateAsync`, `TryCreateAsync` and `DeductStockAsync`). The short summary for this
 reference sheet: each attempt wraps the whole multi-item order in a database **transaction**
 (all-or-nothing) and deducts stock in product ID order. If the attempt hits a concurrency conflict,
-a deadlock or a clashing order number, the whole order is retried, up to 10 times.
+or a deadlock, the whole order is retried, up to 10 times.
 
 ```csharp
 public async Task<OrderDto?> UpdateStatusAsync(int id, UpdateOrderStatusRequest request)

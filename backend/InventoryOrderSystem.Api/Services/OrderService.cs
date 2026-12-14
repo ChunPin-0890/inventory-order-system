@@ -48,8 +48,8 @@ public class OrderService : IOrderService
 
     /// <summary>
     /// Creates an order and atomically deducts stock for every line item.
-    /// Each attempt is one transaction. If it loses a race with another order (a RowVersion conflict,
-    /// a deadlock, or a clashing order number), it is rolled back and the whole order is tried again,
+    /// Each attempt is one transaction. If it loses a race with another order (a RowVersion conflict
+    /// or a deadlock), it is rolled back and the whole order is tried again,
     /// so stock is re-read and two customers can never both get the last unit.
     /// </summary>
     public async Task<OrderDto> CreateAsync(CreateOrderRequest request)
@@ -57,12 +57,15 @@ public class OrderService : IOrderService
         if (request.Items is null || request.Items.Count == 0)
             throw new InvalidOperationException("Order must contain at least one item.");
 
+        // Taken once, so retries reuse it and don't leave gaps.
+        var orderNumber = await _db.NextOrderNumberAsync();
+
         for (var attempt = 1; ; attempt++)
         {
             int orderId;
             try
             {
-                orderId = await TryCreateAsync(request);
+                orderId = await TryCreateAsync(request, orderNumber);
             }
             catch (Exception ex) when (IsLostRace(ex))
             {
@@ -82,14 +85,14 @@ public class OrderService : IOrderService
         }
     }
 
-    private async Task<int> TryCreateAsync(CreateOrderRequest request)
+    private async Task<int> TryCreateAsync(CreateOrderRequest request, string orderNumber)
     {
         // Disposing without a commit rolls back.
         await using var transaction = await _db.Database.BeginTransactionAsync();
 
         var order = new Order
         {
-            OrderNumber = $"ORD-{DateTime.UtcNow:yyyyMMddHHmmss}-{Random.Shared.Next(100, 999)}",
+            OrderNumber = orderNumber,
             CustomerName = request.CustomerName,
             Status = OrderStatus.Pending,
         };
@@ -145,8 +148,8 @@ public class OrderService : IOrderService
     {
         for (; ex is not null; ex = ex.InnerException)
         {
-            // 1205: deadlock victim. 2601 and 2627: duplicate value in a unique index (the order number).
-            if (ex is DbUpdateConcurrencyException || ex is SqlException { Number: 1205 or 2601 or 2627 })
+            // 1205: this transaction was chosen as the deadlock victim.
+            if (ex is DbUpdateConcurrencyException || ex is SqlException { Number: 1205 })
                 return true;
         }
         return false;

@@ -47,7 +47,7 @@ public class PurchaseOrderService : IPurchaseOrderService
 
         var po = new PurchaseOrder
         {
-            PoNumber = $"PO-{DateTime.UtcNow:yyyyMMddHHmmss}-{Random.Shared.Next(100, 999)}",
+            PoNumber = await _db.NextPurchaseOrderNumberAsync(),
             SupplierId = request.SupplierId,
             ExpectedAt = request.ExpectedAt,
             Status = PurchaseOrderStatus.Draft,

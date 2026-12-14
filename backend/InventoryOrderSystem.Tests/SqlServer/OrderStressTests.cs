@@ -4,6 +4,8 @@ using InventoryOrderSystem.Api.Models;
 using InventoryOrderSystem.Api.Services;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Xunit;
 using Xunit.Abstractions;
 
@@ -85,6 +87,35 @@ public class OrderStressTests : IAsyncLifetime
         await AssertLedgerMatches(second, startingStock: 100);
         Report(30, failures);
         Assert.Empty(failures);
+
+        await using var db = NewDb();
+        var numbers = await db.Orders.Select(o => o.OrderNumber).ToListAsync();
+        Assert.Equal(30, numbers.Distinct().Count());
+        Assert.All(numbers, n => Assert.Matches(@"^ORD-\d{6}$", n));
+    }
+
+    [SqlServerFact]
+    public async Task UpgradingADatabaseWithOldOrders_KeepsThem_AndNumbersNewOnesInSequence()
+    {
+        const string oldNumber = "ORD-20261214085810-239";
+        var product = await AddProduct("OLD", stock: 10);
+
+        await using (var db = NewDb())
+        {
+            var migrator = db.GetService<IMigrator>();
+            // Back to the schema that is live today, add an order as it is numbered now, then upgrade.
+            await migrator.MigrateAsync("InitialCreate");
+            db.Orders.Add(new Order { OrderNumber = oldNumber, CustomerName = "Earlier customer" });
+            await db.SaveChangesAsync();
+            await migrator.MigrateAsync();
+        }
+
+        var failures = await PlaceAtOnce(1, _ => new() { new OrderItemRequest(product, 1) });
+        Assert.Empty(failures);
+
+        await using var check = NewDb();
+        var numbers = await check.Orders.OrderBy(o => o.Id).Select(o => o.OrderNumber).ToListAsync();
+        Assert.Equal(new[] { oldNumber, "ORD-000001" }, numbers);
     }
 
     [SqlServerFact]

@@ -22,6 +22,10 @@ namespace InventoryOrderSystem.Api.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.HasSequence("OrderNumbers");
+
+            modelBuilder.HasSequence("PurchaseOrderNumbers");
+
             modelBuilder.Entity("InventoryOrderSystem.Api.Models.Category", b =>
                 {
                     b.Property<int>("Id")

@@ -175,9 +175,10 @@ Other frontend features:
 ## Concurrency and data safety
 
 - Stock rows use a `RowVersion` check. When two requests change the same product, one fails and retries.
-- A new order that hits a conflict, a deadlock, or a clashing order number is rolled back and retried as a whole, up to 10 times. Products are updated in ID order to avoid deadlocks. Other stock changes retry up to 3 times.
+- A new order that hits a conflict or a deadlock is rolled back and retried as a whole, up to 10 times. Products are updated in ID order to avoid deadlocks. Other stock changes retry up to 3 times.
 - Multi-item orders and purchase orders run in one database transaction.
 - Every stock change writes a stock movement row.
+- Sales orders are numbered `ORD-000001` and purchase orders `PO-000001`, from database sequences. A failed order can leave a gap. Older orders keep their earlier numbers.
 - Products are deactivated, not deleted, so order history stays intact.
 - Order and purchase order status changes go through state machines, which block invalid moves.
 
@@ -192,5 +193,4 @@ Other frontend features:
 ## Known gaps
 
 - The live demo data needs cleaning up.
-- The order number sequence is planned but not started.
 - SQL Server stress testing is planned but not started.

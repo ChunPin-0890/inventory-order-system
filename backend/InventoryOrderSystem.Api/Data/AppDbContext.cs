@@ -19,6 +19,9 @@ public class AppDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.HasSequence<long>(DocumentNumbers.OrderSequence);
+        modelBuilder.HasSequence<long>(DocumentNumbers.PurchaseOrderSequence);
+
         modelBuilder.Entity<Product>(e =>
         {
             e.HasIndex(p => p.Sku).IsUnique();
