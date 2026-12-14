@@ -45,11 +45,13 @@ CORS in `appsettings.json` allows `http://localhost:5173`.
 ## Stock rules (do not break these)
 
 - Any change to `Product.QuantityOnHand` must also write a `StockMovement` row.
-- Stock writes use the `RowVersion` optimistic-concurrency check with a bounded retry (max 3), then fail
-  with a clear `InvalidOperationException`.
+- Stock writes use the `RowVersion` optimistic-concurrency check with a bounded retry, then fail with a clear
+  `InvalidOperationException`. The limit is 3, except order creation, which retries the whole transaction up
+  to 10 times with a short random delay (also on deadlock or a clashing order number).
+- Order creation updates products in product ID order, to avoid deadlocks. Keep that.
 - Multi-item operations (create order, receive purchase order) run in one transaction so a failure on any
   line rolls everything back.
-- `OrderService` detaches the whole change tracker on a conflict; `PurchaseOrderService` detaches only the
+- `OrderService` clears the whole change tracker on a conflict; `PurchaseOrderService` detaches only the
   conflicting `Product`, because the purchase-order lines are mid-edit. Keep that difference.
 
 ## Auth

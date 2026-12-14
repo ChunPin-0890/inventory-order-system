@@ -163,7 +163,7 @@ Other frontend features:
 | Service | Functions |
 | --- | --- |
 | `ProductService` | `GetAllAsync`, `GetByIdAsync`, `CreateAsync`, `UpdateAsync`, `DeactivateAsync`, `ReactivateAsync`, `AdjustStockAsync` |
-| `OrderService` | `GetAllAsync`, `GetByIdAsync`, `CreateAsync`, `UpdateStatusAsync`, plus the internal stock deduction with retry |
+| `OrderService` | `GetAllAsync`, `GetByIdAsync`, `CreateAsync`, `UpdateStatusAsync`, plus the internal whole-order retry |
 | `PurchaseOrderService` | `GetAllAsync`, `GetByIdAsync`, `CreateAsync`, `MarkOrderedAsync`, `ReceiveAsync`, `CancelAsync`, plus the internal stock increase with retry |
 | `StockMovementService` | `GetAllAsync` with optional filters |
 | `CategoryService` | `GetAllAsync`, `CreateAsync` |
@@ -174,7 +174,8 @@ Other frontend features:
 
 ## Concurrency and data safety
 
-- Stock rows use a `RowVersion` check. When two requests change the same product, one fails and retries, up to 3 times.
+- Stock rows use a `RowVersion` check. When two requests change the same product, one fails and retries.
+- A new order that hits a conflict, a deadlock, or a clashing order number is rolled back and retried as a whole, up to 10 times. Products are updated in ID order to avoid deadlocks. Other stock changes retry up to 3 times.
 - Multi-item orders and purchase orders run in one database transaction.
 - Every stock change writes a stock movement row.
 - Products are deactivated, not deleted, so order history stays intact.
@@ -184,6 +185,7 @@ Other frontend features:
 
 - Backend: xUnit service tests, using an in-memory database. Tests cover products, orders, purchase orders, stock movements, categories, tokens, and price suggestions.
 - Backend: API tests for the rate limits.
+- Backend: order stress tests against a real SQL Server, run on request.
 - Frontend: Vitest and React Testing Library page tests.
 - CI runs both test suites before any deploy.
 

@@ -448,10 +448,10 @@ someone else modified it in between), detach all tracked entities and loop again
 data, up to 3 attempts.
 
 **`OrderService.cs`** — the most important method, already traced in detail earlier in this
-conversation (`CreateAsync` and `DeductStockWithRetryAsync`). The short summary for this
-reference sheet: wraps the whole multi-item order creation in a database **transaction**
-(all-or-nothing), and deducts stock for each line item using the same optimistic-concurrency
-retry pattern as `AdjustStockAsync`.
+conversation (`CreateAsync`, `TryCreateAsync` and `DeductStockAsync`). The short summary for this
+reference sheet: each attempt wraps the whole multi-item order in a database **transaction**
+(all-or-nothing) and deducts stock in product ID order. If the attempt hits a concurrency conflict,
+a deadlock or a clashing order number, the whole order is retried, up to 10 times.
 
 ```csharp
 public async Task<OrderDto?> UpdateStatusAsync(int id, UpdateOrderStatusRequest request)

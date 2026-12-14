@@ -92,6 +92,17 @@ cd frontend
 npm test
 ```
 
+### Stress tests
+
+These place many orders at once against a real SQL Server, to check that stock is never oversold and valid orders aren't rejected. They are skipped unless you point them at a local server. Each test creates its own database and deletes it afterwards.
+
+In PowerShell, on Windows with LocalDB:
+
+```powershell
+$env:SQLSERVER_TEST_CONNECTION = "Server=(localdb)\MSSQLLocalDB;Integrated Security=true;TrustServerCertificate=true"
+dotnet test backend/InventoryOrderSystem.sln --filter "FullyQualifiedName~OrderStressTests"
+```
+
 ## Deployment
 
 A push to `main` runs two GitHub Actions workflows, one for the API and one for the frontend. Each runs its tests before deploying, and they deploy independently. The API applies database migrations when it starts.

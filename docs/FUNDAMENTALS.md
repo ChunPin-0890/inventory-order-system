@@ -16,26 +16,26 @@ customer places an order for 2 products:
    calls `POST /api/orders`.
 2. **`OrdersController.Create`** receives the request, no business logic here — just calls
    `_service.CreateAsync(request)` and translates the result/exception into an HTTP response.
-3. **`OrderService.CreateAsync`** opens a database transaction:
+3. **`OrderService.CreateAsync`** starts an attempt, and `TryCreateAsync` opens a database transaction:
    `await using var transaction = await _db.Database.BeginTransactionAsync();`
    Everything from here until `CommitAsync()` either *all* succeeds or *all* rolls back.
-4. For **each line item**, `DeductStockWithRetryAsync` runs:
-   a. Read the product's current `QuantityOnHand` and `RowVersion` fresh from the database.
+4. For **each line item, in product ID order**, `DeductStockAsync` runs:
+   a. Read the product's current `QuantityOnHand` and `RowVersion`.
    b. Check `QuantityOnHand >= requestedQuantity` — if not enough stock, throw immediately
-      (this aborts the whole transaction, nothing already deducted for earlier items sticks).
+      (this aborts the whole order; it is not retried).
    c. Subtract the quantity, add a `StockMovement` row (`StockOut`, reason = order number).
    d. Call `SaveChangesAsync()`. EF Core's generated `UPDATE` statement includes
       `WHERE Id = @id AND RowVersion = @originalRowVersion` — this is the concurrency check.
-   e. **If another request updated the same product in between steps (a) and (d)**, the
-      `WHERE` clause matches zero rows, EF throws `DbUpdateConcurrencyException`. The catch
-      block detaches all tracked entities and the `for` loop tries again from step (a) — up to
-      3 attempts — re-reading the *now-current* quantity and `RowVersion`.
-   f. After 3 failed attempts, give up with an error (extremely rare in practice; only happens
-      under sustained, heavy contention on the exact same product row).
+   Using the same product order for every request matters: without it, one order can hold product A
+   and wait for B while another holds B and waits for A, which SQL Server ends as a **deadlock**.
 5. Once every line item succeeds, the `Order` + `OrderItem` rows are added, total calculated,
    and `transaction.CommitAsync()` makes it all permanent at once.
-6. If *anything* threw along the way, the `catch` block calls `transaction.RollbackAsync()` —
-   any stock already deducted for earlier line items in this same order gets undone too.
+6. If anything threw, disposing the uncommitted transaction rolls it all back. If the reason was a
+   lost race (a `RowVersion` conflict, a deadlock, or a clashing order number), `CreateAsync` clears
+   the change tracker, waits a short random time, and tries the **whole order** again, up to 10 times.
+
+The stress tests in `InventoryOrderSystem.Tests/SqlServer` found why this design is needed. Retrying
+one line at a time, 3 times with no delay, rejected most simultaneous orders even with stock left.
 
 **The one sentence that proves you understand it**: *"Two customers can race for the last unit
 of the same product, and exactly one of them wins — the loser's write silently fails the
