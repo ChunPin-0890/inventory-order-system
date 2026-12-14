@@ -114,7 +114,7 @@ body {
   flex-shrink: 0;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 1100px) {
   .app-header nav.desktop-nav { display: none; }
   .hamburger-btn { display: inline-flex; }
 }
@@ -126,7 +126,7 @@ body {
   display: flex;
   background: rgba(0, 0, 0, 0.5);
 }
-@media (min-width: 761px) {
+@media (min-width: 1101px) {
   .mobile-sidebar-overlay { display: none !important; }
 }
 
@@ -647,4 +647,13 @@ body {
 
 @media (max-width: 480px) {
   .user-badge { display: none; }
+}
+
+.nav-link, .brand { white-space: nowrap; }
+.page-sub { margin: 0.25rem 0 0; color: var(--color-muted); font-size: 0.85rem; }
+.order-effect { grid-column: 1 / -1; font-size: 0.8rem; color: var(--color-muted); }
+.order-effect.short { color: var(--color-danger); }
+
+@media (max-width: 480px) {
+  .brand { white-space: normal; }
 }

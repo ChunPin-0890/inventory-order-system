@@ -49,7 +49,10 @@ export default function SuppliersPage() {
   return (
     <div>
       <div className="page-header">
-        <h1>Suppliers</h1>
+        <div>
+          <h1>Suppliers</h1>
+          <p className="page-sub">The companies you buy stock from, using purchase orders.</p>
+        </div>
         {isAuthenticated && (
           <button className="btn primary" onClick={() => setShowForm((s) => !s)}>
             {showForm ? 'Cancel' : '+ New Supplier'}

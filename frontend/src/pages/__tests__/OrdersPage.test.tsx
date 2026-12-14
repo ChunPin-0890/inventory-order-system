@@ -43,7 +43,7 @@ describe('OrdersPage — multi-item order form', () => {
     const user = userEvent.setup();
     render(<OrdersPage />);
 
-    await user.click(await screen.findByText('+ New Order'));
+    await user.click(await screen.findByText('+ New Sale'));
 
     expect(screen.getAllByRole('combobox')).toHaveLength(1);
 
@@ -56,7 +56,7 @@ describe('OrdersPage — multi-item order form', () => {
     const user = userEvent.setup();
     render(<OrdersPage />);
 
-    await user.click(await screen.findByText('+ New Order'));
+    await user.click(await screen.findByText('+ New Sale'));
 
     // Only one line — no Remove button yet.
     expect(screen.queryByText('Remove')).not.toBeInTheDocument();
@@ -77,7 +77,7 @@ describe('OrdersPage — multi-item order form', () => {
     const user = userEvent.setup();
     render(<OrdersPage />);
 
-    await user.click(await screen.findByText('+ New Order'));
+    await user.click(await screen.findByText('+ New Sale'));
     await user.type(screen.getByLabelText('Customer Name'), 'Grace Tan');
 
     const [firstSelect] = screen.getAllByRole('combobox');
@@ -110,7 +110,7 @@ describe('OrdersPage — multi-item order form', () => {
     const user = userEvent.setup();
     render(<OrdersPage />);
 
-    await user.click(await screen.findByText('+ New Order'));
+    await user.click(await screen.findByText('+ New Sale'));
     await user.type(screen.getByLabelText('Customer Name'), 'No Product Order');
     await user.click(screen.getByRole('button', { name: 'Place Order' }));
 

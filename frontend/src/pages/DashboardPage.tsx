@@ -136,7 +136,7 @@ export default function DashboardPage() {
           <span className="stat-value">{lowStock.length}</span>
         </div>
         <div className="stat-card">
-          <span className="stat-label">Pending Orders</span>
+          <span className="stat-label">Pending Sales Orders</span>
           <span className="stat-value">{pendingOrders.length}</span>
           <TrendRow delta={pendingTrend.delta} good={pendingTrend.delta <= 0} />
         </div>
@@ -192,7 +192,7 @@ export default function DashboardPage() {
         </section>
 
         <section className="panel chart-panel">
-          <h2>Orders by Status</h2>
+          <h2>Sales Orders by Status</h2>
           {ordersByStatus.length === 0 ? (
             <p className="minisub">No orders yet.</p>
           ) : (

@@ -59,7 +59,7 @@ describe('PurchaseOrdersPage', () => {
     const user = userEvent.setup();
     render(<PurchaseOrdersPage />);
 
-    await user.click(await screen.findByText('+ New PO'));
+    await user.click(await screen.findByText('+ Restock from Supplier'));
 
     // Three <select>s once the form is open: [0] the status filter (always present),
     // [1] Supplier, [2] the line item's product picker.

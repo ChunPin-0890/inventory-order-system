@@ -10,7 +10,7 @@ function NavLinks({ isAuthenticated, onNavigate }: { isAuthenticated: boolean; o
     <>
       {isAuthenticated && <NavLink to="/dashboard" className={navLinkClass} onClick={onNavigate}>Dashboard</NavLink>}
       <NavLink to="/products" className={navLinkClass} onClick={onNavigate}>Products</NavLink>
-      {isAuthenticated && <NavLink to="/orders" className={navLinkClass} onClick={onNavigate}>Orders</NavLink>}
+      {isAuthenticated && <NavLink to="/orders" className={navLinkClass} onClick={onNavigate}>Sales Orders</NavLink>}
       {isAuthenticated && <NavLink to="/stock-movements" className={navLinkClass} onClick={onNavigate}>Stock Movements</NavLink>}
       {isAuthenticated && <NavLink to="/purchase-orders" className={navLinkClass} onClick={onNavigate}>Purchase Orders</NavLink>}
       {isAuthenticated && <NavLink to="/suppliers" className={navLinkClass} onClick={onNavigate}>Suppliers</NavLink>}

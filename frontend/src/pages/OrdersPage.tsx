@@ -111,9 +111,12 @@ export default function OrdersPage() {
   return (
     <div>
       <div className="page-header">
-        <h1>Orders</h1>
+        <div>
+          <h1>Sales Orders</h1>
+          <p className="page-sub">Sell to customers. Stock goes down when you place the order.</p>
+        </div>
         <button className="btn primary" onClick={() => setShowForm((s) => !s)}>
-          {showForm ? 'Cancel' : '+ New Order'}
+          {showForm ? 'Cancel' : '+ New Sale'}
         </button>
       </div>
 
@@ -159,6 +162,21 @@ export default function OrdersPage() {
                 {lines.length > 1 && (
                   <button type="button" className="btn small danger" onClick={() => removeLine(index)}>Remove</button>
                 )}
+                {(() => {
+                  const product = products.find((p) => p.id === line.productId);
+                  if (!product) return null;
+                  const earlier = lines
+                    .slice(0, index)
+                    .filter((l) => l.productId === product.id)
+                    .reduce((sum, l) => sum + l.quantity, 0);
+                  const before = product.quantityOnHand - earlier;
+                  const after = before - line.quantity;
+                  return after < 0 ? (
+                    <span className="order-effect short">Not enough stock: only {Math.max(before, 0)} available</span>
+                  ) : (
+                    <span className="order-effect">Stock: {before} → {after}</span>
+                  );
+                })()}
               </div>
             ))}
             <button type="button" className="btn small" onClick={addLine}>+ Add item</button>

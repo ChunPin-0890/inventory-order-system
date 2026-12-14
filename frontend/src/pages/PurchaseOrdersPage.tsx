@@ -181,7 +181,10 @@ export default function PurchaseOrdersPage() {
   return (
     <div>
       <div className="page-header">
-        <h1>Purchase Orders</h1>
+        <div>
+          <h1>Purchase Orders</h1>
+          <p className="page-sub">Buy from suppliers. Stock goes up when you receive the order.</p>
+        </div>
         <div className="header-actions">
           <label className="inline-select">
             Status:{' '}
@@ -193,7 +196,7 @@ export default function PurchaseOrdersPage() {
           </label>
           {isAuthenticated && (
             <button className="btn primary" onClick={() => setShowForm((s) => !s)}>
-              {showForm ? 'Cancel' : '+ New PO'}
+              {showForm ? 'Cancel' : '+ Restock from Supplier'}
             </button>
           )}
         </div>
@@ -241,6 +244,20 @@ export default function PurchaseOrdersPage() {
                 {lines.length > 1 && (
                   <button type="button" className="btn small danger" onClick={() => removeLine(index)}>Remove</button>
                 )}
+                {(() => {
+                  const product = products.find((p) => p.id === line.productId);
+                  if (!product) return null;
+                  const earlier = lines
+                    .slice(0, index)
+                    .filter((l) => l.productId === product.id)
+                    .reduce((sum, l) => sum + l.quantity, 0);
+                  const before = product.quantityOnHand + earlier;
+                  return (
+                    <span className="order-effect">
+                      {before} now, {before + line.quantity} after receiving
+                    </span>
+                  );
+                })()}
               </div>
             ))}
             <button type="button" className="btn small" onClick={addLine}>+ Add item</button>
