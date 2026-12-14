@@ -2,8 +2,10 @@ using System.Text;
 using System.Text.Json.Serialization;
 using InventoryOrderSystem.Api.Data;
 using InventoryOrderSystem.Api.Models;
+using InventoryOrderSystem.Api.RateLimiting;
 using InventoryOrderSystem.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -96,7 +98,20 @@ builder.Services.AddCors(options =>
     });
 });
 
+builder.Services.AddAppRateLimiting();
+
+// App Service sits behind a proxy, so the visitor's address arrives in X-Forwarded-For. Only the
+// last entry (the one the proxy adds) is used, so a visitor can't pick their own by sending the header.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 var app = builder.Build();
+
+app.UseForwardedHeaders();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -126,6 +141,7 @@ app.UseHttpsRedirection();
 app.UseCors(frontendCorsPolicy);
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 app.MapControllers();
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", timestamp = DateTime.UtcNow }));
 

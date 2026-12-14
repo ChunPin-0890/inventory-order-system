@@ -57,7 +57,7 @@ describe('LoginPage', () => {
   });
 
   it('shows an error message when login fails', async () => {
-    const mockLogin = vi.fn().mockRejectedValue(new Error('Unauthorized'));
+    const mockLogin = vi.fn().mockRejectedValue({ response: { status: 401 } });
     vi.mocked(useAuth).mockReturnValue({
       user: null,
       isAuthenticated: false,
@@ -73,5 +73,27 @@ describe('LoginPage', () => {
     await user.click(screen.getByRole('button', { name: /sign in/i }));
 
     expect(await screen.findByText('Invalid username or password.')).toBeInTheDocument();
+  });
+});
+
+describe('LoginPage failures that are not a wrong password', () => {
+  it.each([
+    [{ response: { status: 429 } }, 'Too many attempts. Please wait a minute and try again.'],
+    [new Error('Network Error'), 'Could not reach the server. Please try again later.'],
+  ])('explains failure %#', async (failure, message) => {
+    vi.mocked(useAuth).mockReturnValue({
+      user: null,
+      isAuthenticated: false,
+      isAdmin: false,
+      login: vi.fn().mockRejectedValue(failure),
+      logout: vi.fn(),
+    });
+    const user = userEvent.setup();
+    renderLoginPage();
+
+    await user.click(screen.getByRole('button', { name: 'Use Staff' }));
+    await user.click(screen.getByRole('button', { name: 'Sign in' }));
+
+    expect(await screen.findByText(message)).toBeInTheDocument();
   });
 });

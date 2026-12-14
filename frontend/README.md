@@ -1,32 +1,34 @@
-# React + TypeScript + Vite
+# Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The React and TypeScript client for the Inventory & Order Management System. See the [main README](../README.md) for the whole project.
 
-Currently, two official plugins are available:
+## Setup
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Create `.env.local` with the API address:
 
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```
+VITE_API_BASE_URL=http://localhost:5256
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm install` | Install dependencies |
+| `npm run dev` | Start the development server |
+| `npm test` | Run the Vitest tests once |
+| `npm run test:watch` | Run tests as files change |
+| `npm run lint` | Lint with Oxlint |
+| `npm run build` | Type-check and build for production |
+
+## Layout
+
+| Folder in `src` | Contents |
+| --- | --- |
+| `pages` | One component per page, with tests in `pages/__tests__` |
+| `api` | API calls, built on a shared Axios client in `client.ts` |
+| `auth` | Login state and route protection |
+| `theme` | Light and dark theme |
+| `components` | Shared layout |
+
+Styles are in `src/index.css`.

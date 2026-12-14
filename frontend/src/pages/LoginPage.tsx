@@ -20,8 +20,11 @@ export default function LoginPage() {
     try {
       await login(username, password);
       navigate(from, { replace: true });
-    } catch {
-      setError('Invalid username or password.');
+    } catch (err: unknown) {
+      const status = (err as { response?: { status?: number } })?.response?.status;
+      if (status === 401) setError('Invalid username or password.');
+      else if (status === 429) setError('Too many attempts. Please wait a minute and try again.');
+      else setError('Could not reach the server. Please try again later.');
     } finally {
       setSubmitting(false);
     }

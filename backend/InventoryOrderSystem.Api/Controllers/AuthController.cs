@@ -1,8 +1,10 @@
 using InventoryOrderSystem.Api.Data;
 using InventoryOrderSystem.Api.Dtos;
+using InventoryOrderSystem.Api.RateLimiting;
 using InventoryOrderSystem.Api.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
 namespace InventoryOrderSystem.Api.Controllers;
@@ -22,6 +24,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("login")]
+    [EnableRateLimiting(RateLimits.Login)]
     public async Task<ActionResult<LoginResponse>> Login(LoginRequest request)
     {
         var user = await _db.Users.FirstOrDefaultAsync(u => u.Username == request.Username);

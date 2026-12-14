@@ -1,13 +1,17 @@
 using InventoryOrderSystem.Api.Dtos;
+using InventoryOrderSystem.Api.RateLimiting;
 using InventoryOrderSystem.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace InventoryOrderSystem.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
 [Authorize]
+[EnableRateLimiting(RateLimits.Ai)]
+[ServiceFilter(typeof(AiDailyCapFilter))]
 public class AiController : ControllerBase
 {
     private readonly IProductDescriptionService _service;

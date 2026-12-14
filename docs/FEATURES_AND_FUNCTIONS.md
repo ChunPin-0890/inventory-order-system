@@ -21,6 +21,7 @@ Access is enforced on the API with `[Authorize]`, `[Authorize(Roles = "Admin")]`
 - Log in with a username and password. The server checks the password hash and returns a signed JWT.
 - The token expires after 120 minutes by default.
 - The frontend stores the token, adds it to every request, and clears it and redirects to login on a 401 response.
+- Login is limited to 5 attempts a minute per IP address.
 - Demo accounts are seeded on startup in development: `admin` and `staff`.
 
 ### 2. Products
@@ -31,7 +32,7 @@ Access is enforced on the API with `[Authorize]`, `[Authorize(Roles = "Admin")]`
 - Edit a product's name, description, category, price, and reorder threshold. Stock is not changed here.
 - Deactivate (soft delete, Admin only) and reactivate (Admin only). Deactivated products keep their history.
 - Adjust stock up or down with a reason. Each change writes a stock movement row. The count cannot go below zero.
-- The product list has expandable rows that show the detail panel and recent movements.
+- The product list has expandable rows that show the description, stock against the reorder point, and the last movement.
 
 ### 3. Categories
 
@@ -87,6 +88,8 @@ Access is enforced on the API with `[Authorize]`, `[Authorize(Roles = "Admin")]`
 - Staff and Admin can generate a short product description from the product name, category, and optional keywords.
 - The call goes from the backend to the Groq API. The API key stays on the server and never reaches the browser.
 - Default model: `openai/gpt-oss-120b`, set in `Groq:Model`.
+
+Both AI endpoints share a limit of 10 requests a minute per IP address, and 200 requests per 24 hours across all visitors. Requests over a limit get `429 Too Many Requests`. Counts reset when the app restarts.
 
 ### 10. Price suggestion
 
@@ -180,6 +183,7 @@ Other frontend features:
 ## Tests
 
 - Backend: xUnit service tests, using an in-memory database. Tests cover products, orders, purchase orders, stock movements, categories, tokens, and price suggestions.
+- Backend: API tests for the rate limits.
 - Frontend: Vitest and React Testing Library page tests.
 - CI runs both test suites before any deploy.
 
