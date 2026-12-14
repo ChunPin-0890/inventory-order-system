@@ -299,10 +299,13 @@ body {
 
 .order-line {
   display: grid;
-  grid-template-columns: 1fr 100px auto;
+  grid-template-columns: minmax(0, 1fr) minmax(60px, 100px) auto;
   gap: 0.5rem;
   align-items: center;
 }
+
+/* A long product name must not stretch the row past a phone screen. */
+.order-line select, .order-line input { width: 100%; min-width: 0; }
 
 .chart-grid {
   display: grid;
@@ -549,7 +552,7 @@ body {
   /* Stay within the visible width and pinned while the table scrolls sideways. */
   position: sticky;
   left: calc(44px + 0.9rem);
-  width: calc(100cqw - 44px - 1.8rem);
+  width: calc(100cqw - 44px - 1.8rem - 4px);
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 1.5rem;
@@ -636,3 +639,12 @@ body {
 .highlight-card p { margin: 0; color: var(--color-muted); font-size: 0.9rem; line-height: 1.5; }
 
 .landing-footer-note { text-align: center; color: var(--color-muted); font-size: 0.9rem; }
+
+/* Narrow screens: let page actions wrap, and keep the header on tidy lines. */
+.page-header, .header-actions { flex-wrap: wrap; }
+.page-header { gap: 0.75rem; }
+.user-badge, .user-info .btn { white-space: nowrap; }
+
+@media (max-width: 480px) {
+  .user-badge { display: none; }
+}

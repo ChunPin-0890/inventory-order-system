@@ -163,6 +163,10 @@ export default function DashboardPage() {
                   dataKey="category"
                   stroke="var(--color-muted)"
                   fontSize={12}
+                  interval={0}
+                  angle={-25}
+                  textAnchor="end"
+                  height={60}
                 />
                 <YAxis
                   stroke="var(--color-muted)"
@@ -200,13 +204,11 @@ export default function DashboardPage() {
                   nameKey="status"
                   cx="50%"
                   cy="50%"
-                  outerRadius={90}
+                  outerRadius={80}
                   label={(entry: unknown) => {
-                    const { status, count } = entry as {
-                      status: OrderStatus;
-                      count: number;
-                    };
-                    return `${status} (${count})`;
+                    // Count only: the legend names each colour, and longer labels get cut off on phones.
+                    const { count } = entry as { count: number };
+                    return String(count);
                   }}
                 >
                   {ordersByStatus.map((entry) => (

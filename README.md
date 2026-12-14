@@ -6,6 +6,18 @@ A full-stack portfolio project for tracking products, stock, sales orders, and p
 
 The API runs on Azure's Free plan. If it has used up its quota, the demo can't sign in or load data until the quota resets.
 
+## Screenshots
+
+Taken from a local run with sample data.
+
+![Dashboard with summary cards, stock by category and orders by status](docs/screenshots/dashboard.jpg)
+
+![Products list with one row expanded to show stock against its reorder point](docs/screenshots/products.jpg)
+
+![Sales orders with their items, totals and status](docs/screenshots/orders.jpg)
+
+<img src="docs/screenshots/mobile-dashboard.jpg" alt="Dashboard on a phone-sized screen" width="280">
+
 ## Features
 
 - Products with categories, low-stock flags, and expandable detail rows

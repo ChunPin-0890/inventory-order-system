@@ -108,33 +108,35 @@ export default function StockMovementsPage() {
       {loading ? (
         <p>Loading stock movements…</p>
       ) : (
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>When</th>
-              <th>Product</th>
-              <th>Type</th>
-              <th>Qty</th>
-              <th>Reason</th>
-            </tr>
-          </thead>
-          <tbody>
-            {movements.map((m) => (
-              <tr key={m.id}>
-                <td>{new Date(m.createdAt).toLocaleString()}</td>
-                <td>{m.productName}</td>
-                <td><span className={`status-badge status-${m.type.toLowerCase()}`}>{m.type}</span></td>
-                <td>{quantityLabel(m)}</td>
-                <td>{reasonLabel(m)}</td>
-              </tr>
-            ))}
-            {movements.length === 0 && (
+        <div className="table-scroll">
+          <table className="data-table">
+            <thead>
               <tr>
-                <td colSpan={5} className="empty-state">No stock movements match these filters.</td>
+                <th>When</th>
+                <th>Product</th>
+                <th>Type</th>
+                <th>Qty</th>
+                <th>Reason</th>
               </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {movements.map((m) => (
+                <tr key={m.id}>
+                  <td>{new Date(m.createdAt).toLocaleString()}</td>
+                  <td>{m.productName}</td>
+                  <td><span className={`status-badge status-${m.type.toLowerCase()}`}>{m.type}</span></td>
+                  <td>{quantityLabel(m)}</td>
+                  <td>{reasonLabel(m)}</td>
+                </tr>
+              ))}
+              {movements.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="empty-state">No stock movements match these filters.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

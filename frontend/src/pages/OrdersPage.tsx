@@ -171,47 +171,49 @@ export default function OrdersPage() {
       {loading ? (
         <p>Loading orders…</p>
       ) : (
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>Order #</th>
-              <th>Customer</th>
-              <th>Items</th>
-              <th>Total</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {orders.map((o) => (
-              <tr key={o.id}>
-                <td>{o.orderNumber}</td>
-                <td>{o.customerName}</td>
-                <td>{o.items.map((i) => `${i.productName} x${i.quantity}`).join(', ')}</td>
-                <td>${o.totalAmount.toFixed(2)}</td>
-                <td>
-                  <span className={`status-badge status-${o.status.toLowerCase()}`}>{o.status}</span>
-                </td>
-                <td className="actions">
-                  {NEXT_STATUS[o.status]
-                    .filter((next) => next !== 'Cancelled' || isAdmin)
-                    .map((next) => (
-                      <button key={next} className="btn small" onClick={() => handleStatusChange(o, next)}>
-                        Mark {next}
-                      </button>
-                    ))}
-                </td>
-              </tr>
-            ))}
-            {orders.length === 0 && (
+        <div className="table-scroll">
+          <table className="data-table">
+            <thead>
               <tr>
-                <td colSpan={6} className="empty-state">
-                  {search ? 'No orders match your search.' : 'No orders yet. Place one above.'}
-                </td>
+                <th>Order #</th>
+                <th>Customer</th>
+                <th>Items</th>
+                <th>Total</th>
+                <th>Status</th>
+                <th>Actions</th>
               </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {orders.map((o) => (
+                <tr key={o.id}>
+                  <td className="nowrap">{o.orderNumber}</td>
+                  <td>{o.customerName}</td>
+                  <td>{o.items.map((i) => `${i.productName} x${i.quantity}`).join(', ')}</td>
+                  <td>${o.totalAmount.toFixed(2)}</td>
+                  <td>
+                    <span className={`status-badge status-${o.status.toLowerCase()}`}>{o.status}</span>
+                  </td>
+                  <td className="actions">
+                    {NEXT_STATUS[o.status]
+                      .filter((next) => next !== 'Cancelled' || isAdmin)
+                      .map((next) => (
+                        <button key={next} className="btn small" onClick={() => handleStatusChange(o, next)}>
+                          Mark {next}
+                        </button>
+                      ))}
+                  </td>
+                </tr>
+              ))}
+              {orders.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="empty-state">
+                    {search ? 'No orders match your search.' : 'No orders yet. Place one above.'}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

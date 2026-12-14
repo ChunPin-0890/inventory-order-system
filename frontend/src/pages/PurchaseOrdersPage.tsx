@@ -253,91 +253,93 @@ export default function PurchaseOrdersPage() {
       {loading ? (
         <p>Loading purchase orders…</p>
       ) : (
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>PO #</th>
-              <th>Supplier</th>
-              <th>Status</th>
-              <th>Items</th>
-              <th>Expected</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredPurchaseOrders.map((po) => (
-              <Fragment key={po.id}>
-                <tr>
-                  <td>{po.poNumber}</td>
-                  <td>{po.supplierName}</td>
-                  <td><span className={`status-badge status-${po.status.toLowerCase()}`}>{po.status}</span></td>
-                  <td>{po.items.length}</td>
-                  <td>{po.expectedAt ? new Date(po.expectedAt).toLocaleDateString() : '—'}</td>
-                  <td className="actions">
-                    {isAuthenticated ? (
-                      <>
-                        {po.status === 'Draft' && (
-                          <button className="btn small" onClick={() => handleMarkOrdered(po)}>Mark Ordered</button>
-                        )}
-                        {po.status === 'Ordered' && (
-                          <button className="btn small" onClick={() => toggleExpand(po)}>
-                            {expandedId === po.id ? 'Close' : 'Receive'}
-                          </button>
-                        )}
-                        {isAdmin && (po.status === 'Draft' || po.status === 'Ordered') && (
-                          <button className="btn small danger" onClick={() => handleCancel(po)}>Cancel</button>
-                        )}
-                      </>
-                    ) : (
-                      <span className="minisub">—</span>
-                    )}
-                  </td>
-                </tr>
-                {expandedId === po.id && (
+        <div className="table-scroll">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>PO #</th>
+                <th>Supplier</th>
+                <th>Status</th>
+                <th>Items</th>
+                <th>Expected</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredPurchaseOrders.map((po) => (
+                <Fragment key={po.id}>
                   <tr>
-                    <td colSpan={6}>
-                      <div className="panel">
-                        <span className="minisub">Receive stock for {po.poNumber}</span>
-                        <div className="po-lines">
-                          {po.items.map((item) => {
-                            const outstanding = item.orderedQuantity - item.receivedQuantity;
-                            return (
-                              <div className="po-line-row" key={item.id}>
-                                <span>{item.productName}</span>
-                                <span className="minisub">Ordered {item.orderedQuantity}</span>
-                                <span className="minisub">Received {item.receivedQuantity}</span>
-                                <input
-                                  type="number"
-                                  min="0"
-                                  max={outstanding}
-                                  disabled={outstanding === 0}
-                                  value={receiveQty[item.id] ?? 0}
-                                  onChange={(e) =>
-                                    setReceiveQty((prev) => ({ ...prev, [item.id]: Number(e.target.value) }))
-                                  }
-                                />
-                              </div>
-                            );
-                          })}
-                        </div>
-                        <div className="po-receive-row">
-                          <button className="btn primary" onClick={() => handleReceive(po)}>Receive Selected</button>
-                        </div>
-                      </div>
+                    <td className="nowrap">{po.poNumber}</td>
+                    <td>{po.supplierName}</td>
+                    <td><span className={`status-badge status-${po.status.toLowerCase()}`}>{po.status}</span></td>
+                    <td>{po.items.length}</td>
+                    <td>{po.expectedAt ? new Date(po.expectedAt).toLocaleDateString() : '—'}</td>
+                    <td className="actions">
+                      {isAuthenticated ? (
+                        <>
+                          {po.status === 'Draft' && (
+                            <button className="btn small" onClick={() => handleMarkOrdered(po)}>Mark Ordered</button>
+                          )}
+                          {po.status === 'Ordered' && (
+                            <button className="btn small" onClick={() => toggleExpand(po)}>
+                              {expandedId === po.id ? 'Close' : 'Receive'}
+                            </button>
+                          )}
+                          {isAdmin && (po.status === 'Draft' || po.status === 'Ordered') && (
+                            <button className="btn small danger" onClick={() => handleCancel(po)}>Cancel</button>
+                          )}
+                        </>
+                      ) : (
+                        <span className="minisub">—</span>
+                      )}
                     </td>
                   </tr>
-                )}
-              </Fragment>
-            ))}
-            {filteredPurchaseOrders.length === 0 && (
-              <tr>
-                <td colSpan={6} className="empty-state">
-                  {statusFilter ? `No ${statusFilter.toLowerCase()} purchase orders.` : 'No purchase orders yet. Create one above.'}
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+                  {expandedId === po.id && (
+                    <tr>
+                      <td colSpan={6}>
+                        <div className="panel">
+                          <span className="minisub">Receive stock for {po.poNumber}</span>
+                          <div className="po-lines">
+                            {po.items.map((item) => {
+                              const outstanding = item.orderedQuantity - item.receivedQuantity;
+                              return (
+                                <div className="po-line-row" key={item.id}>
+                                  <span>{item.productName}</span>
+                                  <span className="minisub">Ordered {item.orderedQuantity}</span>
+                                  <span className="minisub">Received {item.receivedQuantity}</span>
+                                  <input
+                                    type="number"
+                                    min="0"
+                                    max={outstanding}
+                                    disabled={outstanding === 0}
+                                    value={receiveQty[item.id] ?? 0}
+                                    onChange={(e) =>
+                                      setReceiveQty((prev) => ({ ...prev, [item.id]: Number(e.target.value) }))
+                                    }
+                                  />
+                                </div>
+                              );
+                            })}
+                          </div>
+                          <div className="po-receive-row">
+                            <button className="btn primary" onClick={() => handleReceive(po)}>Receive Selected</button>
+                          </div>
+                        </div>
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
+              ))}
+              {filteredPurchaseOrders.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="empty-state">
+                    {statusFilter ? `No ${statusFilter.toLowerCase()} purchase orders.` : 'No purchase orders yet. Create one above.'}
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

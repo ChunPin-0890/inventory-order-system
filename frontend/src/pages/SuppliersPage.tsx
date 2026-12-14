@@ -84,31 +84,33 @@ export default function SuppliersPage() {
       {loading ? (
         <p>Loading suppliers…</p>
       ) : (
-        <table className="data-table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Contact</th>
-              <th>Email</th>
-              <th>Phone</th>
-            </tr>
-          </thead>
-          <tbody>
-            {suppliers.map((s) => (
-              <tr key={s.id}>
-                <td>{s.name}</td>
-                <td>{s.contactName || '—'}</td>
-                <td>{s.email || '—'}</td>
-                <td>{s.phone || '—'}</td>
-              </tr>
-            ))}
-            {suppliers.length === 0 && (
+        <div className="table-scroll">
+          <table className="data-table">
+            <thead>
               <tr>
-                <td colSpan={4} className="empty-state">No suppliers yet. Create one above.</td>
+                <th>Name</th>
+                <th>Contact</th>
+                <th>Email</th>
+                <th>Phone</th>
               </tr>
-            )}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {suppliers.map((s) => (
+                <tr key={s.id}>
+                  <td>{s.name}</td>
+                  <td>{s.contactName || '—'}</td>
+                  <td>{s.email || '—'}</td>
+                  <td>{s.phone || '—'}</td>
+                </tr>
+              ))}
+              {suppliers.length === 0 && (
+                <tr>
+                  <td colSpan={4} className="empty-state">No suppliers yet. Create one above.</td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );
