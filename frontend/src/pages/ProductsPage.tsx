@@ -477,7 +477,20 @@ export default function ProductsPage() {
                     <span className={`stock-pill ${level.className}`}>{level.label}</span>
                   </div>
                 </td>
-                <td>{!p.isActive ? 'Inactive' : p.isLowStock ? '⚠️ Low Stock' : 'OK'}</td>
+                <td className="nowrap">
+                  {!p.isActive ? 'Inactive' : p.isLowStock ? '⚠️ Low Stock' : 'OK'}
+                  {isAuthenticated && p.isActive && p.isLowStock && (
+                    <div className="restock-action" onClick={(e) => e.stopPropagation()}>
+                      <Link
+                        className="btn small primary"
+                        to={`/purchase-orders?product=${p.id}`}
+                        aria-label={`Restock ${p.name}`}
+                      >
+                        Restock
+                      </Link>
+                    </div>
+                  )}
+                </td>
                 <td className="actions" onClick={(e) => e.stopPropagation()}>
                   {isAuthenticated ? (
                     <>

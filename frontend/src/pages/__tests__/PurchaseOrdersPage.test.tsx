@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
 import PurchaseOrdersPage from '../PurchaseOrdersPage';
 import * as purchaseOrdersApi from '../../api/purchaseOrders';
@@ -57,7 +58,7 @@ describe('PurchaseOrdersPage', () => {
     vi.spyOn(purchaseOrdersApi, 'getPurchaseOrders').mockResolvedValue([]);
     const createSpy = vi.spyOn(purchaseOrdersApi, 'createPurchaseOrder').mockResolvedValue(makePO());
     const user = userEvent.setup();
-    render(<PurchaseOrdersPage />);
+    render(<PurchaseOrdersPage />, { wrapper: MemoryRouter });
 
     await user.click(await screen.findByText('+ Restock from Supplier'));
 
@@ -88,7 +89,7 @@ describe('PurchaseOrdersPage', () => {
       makePO({ id: 2, poNumber: 'PO-ORDERED', status: 'Ordered' }),
     ]);
     const user = userEvent.setup();
-    render(<PurchaseOrdersPage />);
+    render(<PurchaseOrdersPage />, { wrapper: MemoryRouter });
 
     expect(await screen.findByText('PO-DRAFT')).toBeInTheDocument();
     expect(screen.getByText('PO-ORDERED')).toBeInTheDocument();
@@ -103,7 +104,7 @@ describe('PurchaseOrdersPage', () => {
     vi.spyOn(purchaseOrdersApi, 'getPurchaseOrders').mockResolvedValue([makePO({ status: 'Draft' })]);
     const markOrderedSpy = vi.spyOn(purchaseOrdersApi, 'markPurchaseOrderOrdered').mockResolvedValue(makePO({ status: 'Ordered' }));
     const user = userEvent.setup();
-    render(<PurchaseOrdersPage />);
+    render(<PurchaseOrdersPage />, { wrapper: MemoryRouter });
 
     await user.click(await screen.findByText('Mark Ordered'));
 
@@ -116,7 +117,7 @@ describe('PurchaseOrdersPage', () => {
     vi.spyOn(purchaseOrdersApi, 'getPurchaseOrders').mockResolvedValue([makePO({ status: 'Ordered' })]);
     const receiveSpy = vi.spyOn(purchaseOrdersApi, 'receivePurchaseOrder').mockResolvedValue(makePO({ status: 'Received' }));
     const user = userEvent.setup();
-    render(<PurchaseOrdersPage />);
+    render(<PurchaseOrdersPage />, { wrapper: MemoryRouter });
 
     await user.click(await screen.findByText('Receive'));
     await user.click(screen.getByRole('button', { name: 'Receive Selected' }));
@@ -135,9 +136,63 @@ describe('PurchaseOrdersPage', () => {
       login: vi.fn(),
       logout: vi.fn(),
     });
-    render(<PurchaseOrdersPage />);
+    render(<PurchaseOrdersPage />, { wrapper: MemoryRouter });
 
     await screen.findByText('PO-1');
     expect(screen.queryByText('Cancel')).not.toBeInTheDocument();
+  });
+});
+
+describe('PurchaseOrdersPage opened from a Restock button', () => {
+  beforeEach(() => {
+    vi.mocked(useAuth).mockReturnValue({
+      user: null,
+      isAuthenticated: true,
+      isAdmin: false,
+      login: vi.fn(),
+      logout: vi.fn(),
+    });
+    vi.spyOn(purchaseOrdersApi, 'getPurchaseOrders').mockResolvedValue([]);
+    vi.spyOn(suppliersApi, 'getSuppliers').mockResolvedValue(mockSuppliers);
+    vi.spyOn(productsApi, 'getProducts').mockResolvedValue([
+      { ...mockProducts[0], quantityOnHand: 1, reorderThreshold: 10, isLowStock: true },
+    ]);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  function renderAt(url: string) {
+    render(
+      <MemoryRouter initialEntries={[url]}>
+        <PurchaseOrdersPage />
+      </MemoryRouter>,
+    );
+  }
+
+  it('opens the form with the product and a suggested quantity', async () => {
+    renderAt('/purchase-orders?product=1');
+
+    // Three times the reorder point (30), less the 1 in stock.
+    expect(await screen.findByRole('spinbutton')).toHaveValue(29);
+    const [, supplierSelect, productSelect] = screen.getAllByRole('combobox');
+    expect(productSelect).toHaveValue('1');
+    expect(supplierSelect).toHaveValue('');
+  });
+
+  it('opens the form with the supplier filled in', async () => {
+    renderAt('/purchase-orders?supplier=1');
+
+    await screen.findByRole('button', { name: 'Create Purchase Order' });
+    const [, supplierSelect] = screen.getAllByRole('combobox');
+    expect(supplierSelect).toHaveValue('1');
+  });
+
+  it('leaves the form closed for an unknown id', async () => {
+    renderAt('/purchase-orders?product=999');
+
+    await screen.findByText('+ Restock from Supplier');
+    expect(screen.queryByRole('button', { name: 'Create Purchase Order' })).not.toBeInTheDocument();
   });
 });

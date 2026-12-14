@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   cancelPurchaseOrder,
   createPurchaseOrder,
@@ -30,6 +31,7 @@ const STATUS_FILTER_OPTIONS: { value: PurchaseOrderStatus | ''; label: string }[
 
 export default function PurchaseOrdersPage() {
   const { isAuthenticated, isAdmin } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrder[]>([]);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
@@ -72,6 +74,24 @@ export default function PurchaseOrdersPage() {
   useEffect(() => {
     refresh();
   }, []);
+
+  // A "Restock" button elsewhere links here with ?product= or ?supplier=. Open the form with that
+  // filled in, then drop the parameter so a refresh doesn't reopen it.
+  useEffect(() => {
+    if (loading || searchParams.size === 0) return;
+
+    const product = products.find((p) => p.id === Number(searchParams.get('product')));
+    const supplier = suppliers.find((s) => s.id === Number(searchParams.get('supplier')));
+
+    if (product) {
+      // Suggest enough to reach three times the reorder point, the level the stock bar calls full.
+      const quantity = Math.max(product.reorderThreshold * 3 - product.quantityOnHand, 1);
+      setLines([{ productId: product.id, quantity }]);
+    }
+    if (supplier) setSupplierId(supplier.id);
+    if (product || supplier) setShowForm(true);
+    setSearchParams({}, { replace: true });
+  }, [loading, products, suppliers, searchParams, setSearchParams]);
 
   function addLine() {
     setLines((prev) => [...prev, { productId: '', quantity: 1 }]);

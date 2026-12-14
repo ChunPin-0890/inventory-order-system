@@ -205,3 +205,28 @@ describe('ProductsPage — price suggestion', () => {
     expect(await screen.findByText('Groq is not configured.')).toBeInTheDocument();
   });
 });
+
+describe('ProductsPage Restock button', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('appears only on low-stock products and links to a purchase order for them', async () => {
+    vi.mocked(useAuth).mockReturnValue({
+      user: null,
+      isAuthenticated: true,
+      isAdmin: false,
+      login: vi.fn(),
+      logout: vi.fn(),
+    });
+    vi.spyOn(productsApi, 'getProducts').mockResolvedValue(mockProducts);
+    vi.spyOn(categoriesApi, 'getCategories').mockResolvedValue([{ id: 1, name: 'Hardware' }]);
+    renderPage();
+
+    expect(await screen.findByRole('link', { name: 'Restock Widget B' })).toHaveAttribute(
+      'href',
+      '/purchase-orders?product=2',
+    );
+    expect(screen.queryByRole('link', { name: 'Restock Widget A' })).not.toBeInTheDocument();
+  });
+});

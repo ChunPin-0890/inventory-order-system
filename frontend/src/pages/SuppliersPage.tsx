@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { createSupplier, getSuppliers } from '../api/suppliers';
 import type { CreateSupplierRequest, Supplier } from '../types';
 import { useAuth } from '../auth/AuthContext';
@@ -95,6 +96,7 @@ export default function SuppliersPage() {
                 <th>Contact</th>
                 <th>Email</th>
                 <th>Phone</th>
+                {isAuthenticated && <th>Actions</th>}
               </tr>
             </thead>
             <tbody>
@@ -104,11 +106,22 @@ export default function SuppliersPage() {
                   <td>{s.contactName || '—'}</td>
                   <td>{s.email || '—'}</td>
                   <td>{s.phone || '—'}</td>
+                  {isAuthenticated && (
+                    <td>
+                      <Link
+                        className="btn small primary"
+                        to={`/purchase-orders?supplier=${s.id}`}
+                        aria-label={`Restock from ${s.name}`}
+                      >
+                        Restock
+                      </Link>
+                    </td>
+                  )}
                 </tr>
               ))}
               {suppliers.length === 0 && (
                 <tr>
-                  <td colSpan={4} className="empty-state">No suppliers yet. Create one above.</td>
+                  <td colSpan={isAuthenticated ? 5 : 4} className="empty-state">No suppliers yet. Create one above.</td>
                 </tr>
               )}
             </tbody>
