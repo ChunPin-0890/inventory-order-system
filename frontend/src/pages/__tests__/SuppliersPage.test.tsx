@@ -23,6 +23,7 @@ describe('SuppliersPage', () => {
       isAdmin: true,
       login: vi.fn(),
       logout: vi.fn(),
+      setDisplayName: vi.fn(),
     });
   });
 
@@ -72,6 +73,7 @@ describe('SuppliersPage', () => {
       isAdmin: false,
       login: vi.fn(),
       logout: vi.fn(),
+      setDisplayName: vi.fn(),
     });
     vi.spyOn(suppliersApi, 'getSuppliers').mockResolvedValue([]);
     render(<SuppliersPage />, { wrapper: MemoryRouter });

@@ -30,6 +30,7 @@ describe('OrdersPage — multi-item order form', () => {
       isAdmin: true,
       login: vi.fn(),
       logout: vi.fn(),
+      setDisplayName: vi.fn(),
     });
     vi.spyOn(ordersApi, 'getOrders').mockResolvedValue([]);
     vi.spyOn(productsApi, 'getProducts').mockResolvedValue(mockProducts);

@@ -8,6 +8,7 @@ import SuppliersPage from './pages/SuppliersPage';
 import StockMovementsPage from './pages/StockMovementsPage';
 import LoginPage from './pages/LoginPage';
 import LandingPage from './pages/LandingPage';
+import SettingsPage from './pages/SettingsPage';
 import ProtectedRoute from './auth/ProtectedRoute';
 import RootIndex from './auth/RootIndex';
 
@@ -20,6 +21,14 @@ function App() {
         <Route index element={<RootIndex />} />
         <Route path="products" element={<ProductsPage />} />
         <Route path="about" element={<LandingPage />} />
+        <Route
+          path="settings"
+          element={
+            <ProtectedRoute>
+              <SettingsPage />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="dashboard"
           element={

@@ -30,7 +30,12 @@ const NAV_GROUPS: { title?: string; items: NavItem[] }[] = [
       { to: '/suppliers', label: 'Suppliers', icon: 'suppliers', signedInOnly: true },
     ],
   },
-  { items: [{ to: '/about', label: 'About', icon: 'about' }] },
+  {
+    items: [
+      { to: '/settings', label: 'Settings', icon: 'settings', signedInOnly: true },
+      { to: '/about', label: 'About', icon: 'about' },
+    ],
+  },
 ];
 
 function NavLinks({ isAuthenticated, onNavigate }: { isAuthenticated: boolean; onNavigate?: () => void }) {
@@ -91,7 +96,7 @@ export default function Layout() {
           </button>
           {isAuthenticated ? (
             <>
-              <span className="user-badge">{user?.username} · {user?.role}</span>
+              <span className="user-badge">{user?.displayName || user?.username} · {user?.role}</span>
               <button className="btn small" onClick={handleLogout}>Log out</button>
             </>
           ) : (

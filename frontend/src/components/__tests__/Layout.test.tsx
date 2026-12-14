@@ -18,6 +18,7 @@ function sidebarAs(isAuthenticated: boolean) {
     isAdmin: false,
     login: vi.fn(),
     logout: vi.fn(),
+    setDisplayName: vi.fn(),
   });
   render(<Layout />, { wrapper: MemoryRouter });
   return within(screen.getByRole('navigation', { name: 'Main' }));
@@ -34,6 +35,7 @@ describe('Layout sidebar', () => {
       'Sales Orders',
       'Purchase Orders',
       'Suppliers',
+      'Settings',
       'About',
     ]);
     expect(nav.getByText('Purchasing')).toBeInTheDocument();

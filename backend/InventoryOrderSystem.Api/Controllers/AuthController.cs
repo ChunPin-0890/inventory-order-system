@@ -36,6 +36,6 @@ public class AuthController : ControllerBase
             return Unauthorized(new { message = "Invalid username or password." });
 
         var (token, expiresAt) = _tokenService.GenerateToken(user);
-        return Ok(new LoginResponse(token, user.Username, user.Role, expiresAt));
+        return Ok(new LoginResponse(token, user.Username, user.Role, expiresAt, user.DisplayName));
     }
 }

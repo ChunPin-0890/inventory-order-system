@@ -15,6 +15,7 @@ function renderAs(isAuthenticated: boolean) {
     isAdmin: false,
     login: vi.fn(),
     logout: vi.fn(),
+    setDisplayName: vi.fn(),
   });
   render(<LandingPage />, { wrapper: MemoryRouter });
 }

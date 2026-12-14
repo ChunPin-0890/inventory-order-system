@@ -34,6 +34,7 @@ describe('ProtectedRoute', () => {
       isAdmin: false,
       login: vi.fn(),
       logout: vi.fn(),
+      setDisplayName: vi.fn(),
     });
 
     renderAt('/orders');
@@ -48,6 +49,7 @@ describe('ProtectedRoute', () => {
       isAdmin: false,
       login: vi.fn(),
       logout: vi.fn(),
+      setDisplayName: vi.fn(),
     });
 
     renderAt('/orders');

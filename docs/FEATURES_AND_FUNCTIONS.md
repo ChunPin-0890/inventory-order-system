@@ -123,6 +123,13 @@ Other frontend features:
 - Database migrations run automatically on startup in production (`Database.Migrate()`).
 - Swagger UI is available in development.
 
+### Settings
+
+- Signed-in users can set a display name, which the header shows instead of the username. It is
+  limited to 30 letters, numbers and spaces, and the API checks this.
+- Username, role and password cannot be changed, because the demo logins are shared.
+- The theme choice is kept in the browser.
+
 ---
 
 ## API endpoints
@@ -130,6 +137,8 @@ Other frontend features:
 | Method | Route | Access |
 | --- | --- | --- |
 | POST | `/api/auth/login` | Anonymous |
+| GET | `/api/account` | Signed in |
+| PUT | `/api/account` (display name only) | Signed in |
 | GET | `/api/products` | Anonymous |
 | GET | `/api/products/{id}` | Anonymous |
 | POST | `/api/products` | Signed in |

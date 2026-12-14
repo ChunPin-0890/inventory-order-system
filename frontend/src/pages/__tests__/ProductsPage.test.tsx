@@ -54,6 +54,7 @@ describe('ProductsPage — expandable product rows', () => {
       isAdmin: false,
       login: vi.fn(),
       logout: vi.fn(),
+      setDisplayName: vi.fn(),
     });
     vi.spyOn(productsApi, 'getProducts').mockResolvedValue(mockProducts);
     vi.spyOn(categoriesApi, 'getCategories').mockResolvedValue([{ id: 1, name: 'Hardware' }]);
@@ -141,6 +142,7 @@ describe('ProductsPage — price suggestion', () => {
       isAdmin: false,
       login: vi.fn(),
       logout: vi.fn(),
+      setDisplayName: vi.fn(),
     });
     vi.spyOn(productsApi, 'getProducts').mockResolvedValue(mockProducts);
     vi.spyOn(categoriesApi, 'getCategories').mockResolvedValue([{ id: 1, name: 'Hardware' }]);
@@ -219,6 +221,7 @@ describe('ProductsPage Restock button', () => {
       isAdmin: false,
       login: vi.fn(),
       logout: vi.fn(),
+      setDisplayName: vi.fn(),
     });
     vi.spyOn(productsApi, 'getProducts').mockResolvedValue(mockProducts);
     vi.spyOn(categoriesApi, 'getCategories').mockResolvedValue([{ id: 1, name: 'Hardware' }]);
@@ -245,6 +248,7 @@ describe('ProductsPage on-order note', () => {
       isAdmin: false,
       login: vi.fn(),
       logout: vi.fn(),
+      setDisplayName: vi.fn(),
     });
     vi.spyOn(productsApi, 'getProducts').mockResolvedValue(mockProducts);
     vi.spyOn(categoriesApi, 'getCategories').mockResolvedValue([{ id: 1, name: 'Hardware' }]);
@@ -275,6 +279,7 @@ describe('ProductsPage stock adjustment', () => {
       isAdmin: false,
       login: vi.fn(),
       logout: vi.fn(),
+      setDisplayName: vi.fn(),
     });
     vi.spyOn(productsApi, 'getProducts').mockResolvedValue(mockProducts);
     vi.spyOn(categoriesApi, 'getCategories').mockResolvedValue([{ id: 1, name: 'Hardware' }]);

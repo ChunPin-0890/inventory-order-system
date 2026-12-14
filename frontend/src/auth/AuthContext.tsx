@@ -9,6 +9,7 @@ interface AuthContextValue {
   isAdmin: boolean;
   login: (username: string, password: string) => Promise<void>;
   logout: () => void;
+  setDisplayName: (displayName: string | null) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -48,12 +49,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
   }
 
+  function setDisplayName(displayName: string | null) {
+    setUser((current) => current && { ...current, displayName });
+  }
+
   const value: AuthContextValue = {
     user,
     isAuthenticated: user !== null,
     isAdmin: user?.role === 'Admin',
     login,
     logout,
+    setDisplayName,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -60,6 +60,13 @@ export interface AuthUser {
   role: UserRole;
   token: string;
   expiresAt: string;
+  displayName?: string | null;
+}
+
+export interface Account {
+  username: string;
+  role: UserRole;
+  displayName: string | null;
 }
 
 export interface Supplier {

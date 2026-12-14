@@ -25,6 +25,7 @@ describe('LoginPage', () => {
       isAdmin: false,
       login: vi.fn(),
       logout: vi.fn(),
+      setDisplayName: vi.fn(),
     });
     const user = userEvent.setup();
     renderLoginPage();
@@ -43,6 +44,7 @@ describe('LoginPage', () => {
       isAdmin: false,
       login: mockLogin,
       logout: vi.fn(),
+      setDisplayName: vi.fn(),
     });
     const user = userEvent.setup();
     renderLoginPage();
@@ -64,6 +66,7 @@ describe('LoginPage', () => {
       isAdmin: false,
       login: mockLogin,
       logout: vi.fn(),
+      setDisplayName: vi.fn(),
     });
     const user = userEvent.setup();
     renderLoginPage();
@@ -87,6 +90,7 @@ describe('LoginPage failures that are not a wrong password', () => {
       isAdmin: false,
       login: vi.fn().mockRejectedValue(failure),
       logout: vi.fn(),
+      setDisplayName: vi.fn(),
     });
     const user = userEvent.setup();
     renderLoginPage();

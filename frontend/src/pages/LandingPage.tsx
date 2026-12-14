@@ -7,8 +7,8 @@ const REPO_URL = 'https://github.com/ChunPin-0890/inventory-order-system';
 
 // Typed by hand, so update these when tests are added or removed.
 const TEST_STATS = [
-  { count: 60, label: 'backend tests on every push' },
-  { count: 53, label: 'frontend tests on every push' },
+  { count: 66, label: 'backend tests on every push' },
+  { count: 55, label: 'frontend tests on every push' },
   { count: 4, label: 'stress tests on a real SQL Server' },
 ];
 

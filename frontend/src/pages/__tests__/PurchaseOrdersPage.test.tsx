@@ -45,6 +45,7 @@ describe('PurchaseOrdersPage', () => {
       isAdmin: true,
       login: vi.fn(),
       logout: vi.fn(),
+      setDisplayName: vi.fn(),
     });
     vi.spyOn(suppliersApi, 'getSuppliers').mockResolvedValue(mockSuppliers);
     vi.spyOn(productsApi, 'getProducts').mockResolvedValue(mockProducts);
@@ -135,6 +136,7 @@ describe('PurchaseOrdersPage', () => {
       isAdmin: false,
       login: vi.fn(),
       logout: vi.fn(),
+      setDisplayName: vi.fn(),
     });
     render(<PurchaseOrdersPage />, { wrapper: MemoryRouter });
 
@@ -151,6 +153,7 @@ describe('PurchaseOrdersPage opened from a Restock button', () => {
       isAdmin: false,
       login: vi.fn(),
       logout: vi.fn(),
+      setDisplayName: vi.fn(),
     });
     vi.spyOn(purchaseOrdersApi, 'getPurchaseOrders').mockResolvedValue([]);
     vi.spyOn(suppliersApi, 'getSuppliers').mockResolvedValue(mockSuppliers);

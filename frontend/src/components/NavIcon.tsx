@@ -6,6 +6,7 @@ const PATHS = {
   movements: 'M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4',
   purchases: 'M2 6h12v11H2zM14 9h4l4 4v4h-8M6 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z',
   suppliers: 'M3 21V9l6 4V9l6 4V4h6v17zM7 17h2M13 17h2',
+  settings: 'M4 7h9M19 7h1M4 17h1M11 17h9M16 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8 20a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
   about: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8h.01',
 };
 
