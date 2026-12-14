@@ -4,7 +4,6 @@ import {
   BarChart,
   CartesianGrid,
   Cell,
-  Legend,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -25,6 +24,9 @@ const STATUS_COLORS: Record<OrderStatus, string> = {
   Completed: "#3dd68c",
   Cancelled: "#e05252",
 };
+
+// The order an order moves through, so the chart and its list always read the same way.
+const STATUS_ORDER: OrderStatus[] = ["Pending", "Confirmed", "Shipped", "Completed", "Cancelled"];
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -92,16 +94,14 @@ export default function DashboardPage() {
   }, [products]);
 
   // Same idea for orders — count how many fall into each status bucket.
-  const ordersByStatus = useMemo(() => {
-    const counts = new Map<OrderStatus, number>();
-    for (const o of orders) {
-      counts.set(o.status, (counts.get(o.status) ?? 0) + 1);
-    }
-    return Array.from(counts.entries()).map(([status, count]) => ({
-      status,
-      count,
-    }));
-  }, [orders]);
+  const ordersByStatus = useMemo(
+    () =>
+      STATUS_ORDER.map((status) => ({
+        status,
+        count: orders.filter((o) => o.status === status).length,
+      })).filter((entry) => entry.count > 0),
+    [orders],
+  );
 
   if (loading) return <p>Loading dashboard…</p>;
   if (error) return <p className="error-banner">{error}</p>;
@@ -196,38 +196,50 @@ export default function DashboardPage() {
           {ordersByStatus.length === 0 ? (
             <p className="minisub">No orders yet.</p>
           ) : (
-            <ResponsiveContainer width="100%" height={260}>
-              <PieChart>
-                <Pie
-                  data={ordersByStatus}
-                  dataKey="count"
-                  nameKey="status"
-                  cx="50%"
-                  cy="50%"
-                  outerRadius={80}
-                  label={(entry: unknown) => {
-                    // Count only: the legend names each colour, and longer labels get cut off on phones.
-                    const { count } = entry as { count: number };
-                    return String(count);
-                  }}
-                >
-                  {ordersByStatus.map((entry) => (
-                    <Cell
-                      key={entry.status}
-                      fill={STATUS_COLORS[entry.status]}
+            <>
+              <div className="donut">
+                <div className="donut-total">
+                  <strong>{orders.length}</strong>
+                  <span>{orders.length === 1 ? "order" : "orders"}</span>
+                </div>
+                <ResponsiveContainer width="100%" height={200}>
+                  <PieChart>
+                    <Pie
+                      data={ordersByStatus}
+                      dataKey="count"
+                      nameKey="status"
+                      innerRadius={62}
+                      outerRadius={90}
+                      startAngle={90}
+                      endAngle={-270}
+                      stroke="var(--color-surface)"
+                      strokeWidth={2}
+                    >
+                      {ordersByStatus.map((entry) => (
+                        <Cell key={entry.status} fill={STATUS_COLORS[entry.status]} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      contentStyle={{
+                        background: "var(--color-surface)",
+                        border: "1px solid var(--color-border)",
+                        borderRadius: 8,
+                      }}
+                      itemStyle={{ color: "var(--color-text)" }}
                     />
-                  ))}
-                </Pie>
-                <Tooltip
-                  contentStyle={{
-                    background: "var(--color-surface)",
-                    border: "1px solid var(--color-border)",
-                    borderRadius: 8,
-                  }}
-                />
-                <Legend />
-              </PieChart>
-            </ResponsiveContainer>
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+              <ul className="chart-legend">
+                {ordersByStatus.map((entry) => (
+                  <li key={entry.status}>
+                    <span className="legend-swatch" style={{ background: STATUS_COLORS[entry.status] }} aria-hidden="true" />
+                    {entry.status}
+                    <strong>{entry.count}</strong>
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
         </section>
       </div>

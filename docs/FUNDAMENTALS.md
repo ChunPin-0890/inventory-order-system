@@ -126,8 +126,8 @@ value the current render needs."*
 1. `git push origin main`.
 2. GitHub detects the push, triggers **two** workflows in parallel (defined in
    `.github/workflows/*.yml`), because backend and frontend deploy to different Azure services:
-   - **Backend workflow**: `dotnet restore` → `dotnet build` → `dotnet test` (all 27 xUnit
-     tests) → **only if every test passes**, `dotnet publish` → deploy the published output to
+   - **Backend workflow**: `dotnet restore` → `dotnet build` → `dotnet test` (the xUnit tests; the SQL Server
+     stress tests are skipped here, as CI has no SQL Server) → **only if every test passes**, `dotnet publish` → deploy the published output to
      Azure App Service.
    - **Frontend workflow**: `npm install` → `npm run build` (Vite bundles + type-checks) →
      deploy the `dist/` output to Azure Static Web Apps.

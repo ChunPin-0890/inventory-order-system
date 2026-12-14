@@ -14,6 +14,13 @@ function NavLinks({ isAuthenticated, onNavigate }: { isAuthenticated: boolean; o
       {isAuthenticated && <NavLink to="/stock-movements" className={navLinkClass} onClick={onNavigate}>Stock Movements</NavLink>}
       {isAuthenticated && <NavLink to="/purchase-orders" className={navLinkClass} onClick={onNavigate}>Purchase Orders</NavLink>}
       {isAuthenticated && <NavLink to="/suppliers" className={navLinkClass} onClick={onNavigate}>Suppliers</NavLink>}
+      <NavLink
+        to="/about"
+        className={(state) => `${navLinkClass(state)} nav-about`}
+        onClick={onNavigate}
+      >
+        About
+      </NavLink>
     </>
   );
 }
@@ -43,9 +50,6 @@ export default function Layout() {
           </button>
           <div className="brand">📦 Inventory &amp; Order System</div>
         </div>
-        <nav className="desktop-nav">
-          <NavLinks isAuthenticated={isAuthenticated} />
-        </nav>
         <div className="user-info">
           <button
             className="theme-toggle"
@@ -83,12 +87,21 @@ export default function Layout() {
         </div>
       )}
 
-      <main className="app-content">
-        <Outlet />
-      </main>
-      <footer className="app-footer">
-        Portfolio project — React + TypeScript + .NET Web API + EF Core
-      </footer>
+      <div className="app-body">
+        <aside className="sidebar">
+          <nav aria-label="Main">
+            <NavLinks isAuthenticated={isAuthenticated} />
+          </nav>
+        </aside>
+        <div className="app-main">
+          <main className="app-content">
+            <Outlet />
+          </main>
+          <footer className="app-footer">
+            Portfolio project — React + TypeScript + .NET Web API + EF Core
+          </footer>
+        </div>
+      </div>
     </div>
   );
 }
